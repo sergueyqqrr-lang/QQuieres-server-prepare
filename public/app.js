@@ -785,6 +785,13 @@ async function openBrowserForDestination(postId, pdId, btn) {
     const res = await fetch(`/api/posts/${postId}/destinations/${pdId}/open-browser`, { method: 'POST' });
     const result = await res.json();
     if (!res.ok) throw new Error(result.error || 'Error desconocido');
+    // Facebook pidió iniciar sesión: en el servidor no hay ventana, así que se
+    // abre el login remoto dentro del propio panel.
+    if (result.status === 'login_required') {
+      showNonBlockingNotice(result.message);
+      if (result.mode === 'server') openRemoteLogin();
+      return false;
+    }
     activePrepared[postId] = Number(pdId);
     ok = true;
     showNonBlockingNotice(result.message);
@@ -800,6 +807,142 @@ async function openBrowserForDestination(postId, pdId, btn) {
     await loadChecklist(postId);
   }
   return ok;
+}
+
+// ---- Login remoto de Facebook (servidor / Railway) ----
+// El navegador del servidor no tiene ventana: aquí se ve su pantalla por capturas
+// y los clics/teclas se reenvían. También permite importar cookies como alternativa.
+let remoteLoginTimer = null;
+async function remoteLoginCall(path, body) {
+  const res = await fetch('/api/posts/browser/remote-login/' + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body || {})
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.error || 'Error');
+  return data;
+}
+
+async function openRemoteLogin() {
+  let modal = document.getElementById('remoteLoginModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'remoteLoginModal';
+    modal.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:10000;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px;overflow:auto;';
+    modal.innerHTML = `
+      <p id="rlStatus" style="color:#fff;margin:0;font-size:14px;text-align:center;max-width:760px;">Abriendo Facebook en el servidor…</p>
+      <img id="rlImg" alt="Navegador del servidor" style="max-width:96vw;max-height:55vh;border-radius:8px;border:1px solid #444;background:#111;cursor:pointer;touch-action:manipulation;" />
+      <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:760px;width:100%;">
+        <input id="rlText" type="text" autocomplete="off" placeholder="Toca un campo en la captura y escribe aquí…" style="flex:1;min-width:200px;padding:8px;border-radius:6px;border:1px solid #555;background:#1b1b1b;color:#fff;" />
+        <button type="button" class="btn btn-accent" id="rlSend">Escribir</button>
+        <button type="button" class="btn btn-ghost" id="rlEnter">Enter</button>
+        <button type="button" class="btn btn-ghost" id="rlTab">Tab</button>
+        <button type="button" class="btn btn-ghost" id="rlBack">⌫</button>
+        <button type="button" class="btn btn-ghost" id="rlUp">↑</button>
+        <button type="button" class="btn btn-ghost" id="rlDown">↓</button>
+        <button type="button" class="btn btn-ghost" id="rlRefresh">Actualizar</button>
+        <button type="button" class="btn btn-ghost" id="rlClose">Cerrar</button>
+      </div>
+      <details style="color:#cbd;max-width:760px;width:100%;font-size:13px;">
+        <summary style="cursor:pointer;">Alternativa: pegar cookies de Facebook (si el login te pide verificación)</summary>
+        <p style="margin:8px 0;">Inicia sesión en Facebook desde tu propio navegador, copia las cookies con una extensión como <b>Cookie-Editor</b> (Export → JSON) y pégalas aquí. Deben incluir <code>c_user</code> y <code>xs</code>.</p>
+        <textarea id="rlCookies" rows="4" style="width:100%;padding:8px;border-radius:6px;border:1px solid #555;background:#1b1b1b;color:#fff;" placeholder='[{"name":"c_user", ...}]'></textarea>
+        <button type="button" class="btn btn-accent" id="rlImport" style="margin-top:6px;">Importar cookies</button>
+      </details>`;
+    document.body.appendChild(modal);
+  }
+  modal.style.display = 'flex';
+
+  const img = document.getElementById('rlImg');
+  const status = document.getElementById('rlStatus');
+  const textInput = document.getElementById('rlText');
+  let busy = false;
+
+  const refreshShot = () => new Promise((resolve) => {
+    img.onload = img.onerror = () => resolve();
+    img.src = '/api/posts/browser/remote-login/screenshot?t=' + Date.now();
+  });
+  const act = async (fn) => {
+    if (busy) return;
+    busy = true;
+    try { await fn(); await new Promise(r => setTimeout(r, 700)); await refreshShot(); }
+    catch (err) { status.textContent = 'Error: ' + err.message; }
+    finally { busy = false; }
+  };
+  const stop = () => { if (remoteLoginTimer) { clearInterval(remoteLoginTimer); remoteLoginTimer = null; } };
+  const finish = async () => {
+    stop();
+    await remoteLoginCall('close').catch(() => {});
+    modal.style.display = 'none';
+  };
+
+  img.onclick = (e) => {
+    const r = img.getBoundingClientRect();
+    const x = (e.clientX - r.left) * (img.naturalWidth || 1280) / r.width;
+    const y = (e.clientY - r.top) * (img.naturalHeight || 900) / r.height;
+    act(() => remoteLoginCall('click', { x, y }));
+  };
+  img.onwheel = (e) => { e.preventDefault(); act(() => remoteLoginCall('scroll', { deltaY: e.deltaY })); };
+  document.getElementById('rlSend').onclick = () => {
+    const text = textInput.value;
+    if (!text) return;
+    textInput.value = '';
+    act(() => remoteLoginCall('type', { text }));
+  };
+  textInput.onkeydown = (e) => { if (e.key === 'Enter') { e.preventDefault(); document.getElementById('rlSend').click(); } };
+  document.getElementById('rlEnter').onclick = () => act(() => remoteLoginCall('key', { key: 'Enter' }));
+  document.getElementById('rlTab').onclick = () => act(() => remoteLoginCall('key', { key: 'Tab' }));
+  document.getElementById('rlBack').onclick = () => act(() => remoteLoginCall('key', { key: 'Backspace' }));
+  document.getElementById('rlUp').onclick = () => act(() => remoteLoginCall('scroll', { deltaY: -400 }));
+  document.getElementById('rlDown').onclick = () => act(() => remoteLoginCall('scroll', { deltaY: 400 }));
+  document.getElementById('rlRefresh').onclick = () => act(async () => {});
+  document.getElementById('rlClose').onclick = finish;
+  document.getElementById('rlImport').onclick = async () => {
+    const btn = document.getElementById('rlImport');
+    btn.disabled = true;
+    try {
+      const res = await fetch('/api/posts/browser/import-cookies', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ cookies: document.getElementById('rlCookies').value })
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || 'No se pudieron importar las cookies.');
+      document.getElementById('rlCookies').value = '';
+      status.textContent = '✅ ' + data.message;
+      setTimeout(finish, 1500);
+    } catch (err) {
+      status.textContent = 'Error: ' + err.message;
+    } finally { btn.disabled = false; }
+  };
+
+  try {
+    const state = await remoteLoginCall('start');
+    if (state.loggedIn) {
+      status.textContent = '✅ Ya hay una sesión de Facebook guardada en el servidor.';
+    } else {
+      status.textContent = 'Toca el campo de correo en la captura, escribe abajo y pulsa «Escribir»; luego la contraseña y Enter.';
+    }
+    await refreshShot();
+  } catch (err) {
+    status.textContent = 'No se pudo abrir el navegador del servidor: ' + err.message;
+    return;
+  }
+
+  stop();
+  remoteLoginTimer = setInterval(async () => {
+    if (modal.style.display === 'none') return stop();
+    try {
+      const res = await fetch('/api/posts/browser/remote-login/state');
+      const st = await res.json();
+      if (st.loggedIn) {
+        status.textContent = '✅ Sesión iniciada. Ya puedes cerrar esta ventana y usar «Preparar en navegador».';
+        stop();
+        setTimeout(finish, 2500);
+      } else if (!busy) {
+        refreshShot();
+      }
+    } catch (_) {}
+  }, 3000);
 }
 
 // Muestra la captura de la preparación hecha en el servidor (Railway).
@@ -1019,6 +1162,10 @@ async function loadChecklist(postId) {
     const btn = box.querySelector('.chrome-import-btn');
     btn.disabled = true;
     try {
+      // En el servidor (Railway) no existe un Chrome local del que importar:
+      // se usa el login remoto dentro del panel.
+      const modeRes = await fetch('/api/posts/browser/mode').then(r => r.json()).catch(() => ({}));
+      if (modeRes.server) { openRemoteLogin(); return; }
       const res = await fetch('/api/posts/browser/chrome-profiles');
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudieron detectar los perfiles de Chrome.');
