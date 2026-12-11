@@ -1,0 +1,9 @@
+node_modules
+.browser-profile
+debug-screenshots
+public/prepare-shots
+public/uploads
+.git
+*.md
+.env
+.env.*
