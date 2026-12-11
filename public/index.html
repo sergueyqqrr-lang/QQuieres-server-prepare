@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Panel de Publicación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="app">
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="signal-dot" id="masterSignal"></span>
+      <h1>Sala de Control</h1>
+    </div>
+    <div class="topbar-meta">
+      <span id="clock" class="mono"></span>
+      <button class="btn btn-ghost" id="logoutBtn">Cerrar sesión</button>
+    </div>
+  </header>
+
+  <main class="layout">
+
+    <!-- 1. Cuentas conectadas -->
+    <section class="panel accounts-panel">
+      <div class="panel-head">
+        <h2>Cuentas conectadas</h2>
+        <div class="panel-head-actions">
+          <a class="btn btn-accent" href="/api/facebook/login">Conectar con Facebook</a>
+          <button class="btn btn-ghost" id="toggleAccountForm">+ Manual</button>
+        </div>
+      </div>
+      <p class="hint">"Conectar con Facebook" trae automáticamente tus páginas (y sus cuentas de Instagram vinculadas) con tokens que no caducan. Usa "+ Manual" solo si prefieres pegar un token tú mismo.</p>
+
+      <form id="accountForm" class="account-form hidden">
+        <select id="acc_platform" required>
+          <option value="facebook_page">Página de Facebook</option>
+          <option value="instagram">Instagram</option>
+        </select>
+        <input id="acc_name" placeholder="Nombre para identificarla" required>
+        <input id="acc_external_id" placeholder="ID de Página / IG Business ID" required>
+        <input id="acc_token" placeholder="Access Token" required>
+        <button type="submit" class="btn btn-accent">Conectar cuenta</button>
+      </form>
+
+      <ul id="accountsList" class="accounts-list"></ul>
+    </section>
+
+    <!-- 2. Destinos manuales -->
+    <section class="panel destinations-panel">
+      <div class="panel-head">
+        <div style="display:flex;align-items:center;">
+          <button class="btn btn-ghost" id="toggleDestinationsPanel" title="Contraer/expandir" style="margin-right:8px;">▼</button>
+          <h2>Destinos manuales</h2>
+        </div>
+        <button class="btn btn-ghost" id="toggleDestinationForm">+ Añadir</button>
+      </div>
+      <div id="destinationsPanelBody">
+      <p class="hint">Grupos de Facebook, Revolico o cualquier sitio donde no se puede publicar por API. Los agregas una sola vez; luego los eliges en cada publicación.</p>
+
+      <form id="destinationForm" class="account-form hidden">
+        <select id="dest_platform" required>
+          <option value="grupo_facebook">Grupo de Facebook</option>
+          <option value="revolico">Revolico</option>
+          <option value="otro">Otro sitio</option>
+        </select>
+        <input id="dest_name" placeholder="Nombre para identificarlo" required>
+        <input id="dest_url" placeholder="Enlace del grupo / sitio" required>
+        <input id="dest_folder" placeholder="Carpeta (ej: Ventas, Anuncios...)" list="dest_folder_options">
+        <datalist id="dest_folder_options"></datalist>
+        <input id="dest_webhook" placeholder="Webhook (opcional, para auto-publicar al marcar)">
+        <button type="submit" class="btn btn-accent">Guardar destino</button>
+      </form>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="auto_publish_toggle">
+        <span>⚡ Semi-automático: publicar solo al marcar ✅ (requiere webhook en el destino)</span>
+      </label>
+
+      <div class="field-inline">
+        <label class="field-label" for="browser_window_mode">🖥️ Al preparar en navegador, la ventana sale:</label>
+        <select id="browser_window_mode">
+          <option value="normal">Maximizada (normal)</option>
+          <option value="fullscreen">Pantalla completa</option>
+          <option value="mini">Miniatura (esquina, no estorba)</option>
+        </select>
+        <label style="display:flex; align-items:center; gap:6px; margin-top:8px; font-size:13px;">
+          <input type="checkbox" id="browser_pin_topmost">
+          📌 Fijar la ventana siempre visible (por encima de todo, aunque uses el panel)
+        </label>
+        <button type="button" id="unpin_window_btn" style="margin-top:6px; font-size:12px;">Quitar fijado</button>
+      </div>
+
+      <ul id="destinationsList" class="accounts-list"></ul>
+      </div>
+    </section>
+
+    <!-- 3. Composer (Nueva publicación) -->
+    <section class="panel composer-panel">
+      <div class="panel-head">
+        <h2>Nueva publicación</h2>
+        <div class="mode-switch">
+          <button class="mode-btn active" data-mode="single">Individual</button>
+          <button class="mode-btn" data-mode="batch">Por lotes</button>
+        </div>
+      </div>
+
+      <!-- Modo individual -->
+      <form id="singleForm" class="composer-form">
+        <label class="field-label">Cuentas destino (automático)</label>
+        <div id="singleAccountsPicker" class="chip-picker"></div>
+
+        <label class="field-label">Destinos manuales (checklist: grupos, Revolico...)</label>
+        <div id="singleDestinationsPicker" class="chip-picker"></div>
+
+        <label class="field-label">Texto / descripción</label>
+        <textarea id="s_caption" rows="4" placeholder="Escribe tu publicación..."></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">URL de imagen</label>
+            <input id="s_image" placeholder="https://...">
+            <label class="field-label" style="margin-top:6px;">O sube una foto desde tu PC</label>
+            <input id="s_image_file" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+            <div id="s_image_preview" class="image-preview hidden"></div>
+          </div>
+          <div>
+            <label class="field-label">Link (solo Facebook)</label>
+            <input id="s_link" placeholder="https://...">
+            <label class="checkbox-row">
+              <input type="checkbox" id="s_use_gallery">
+              <span>🖼️ Usar enlace de mi galería</span>
+            </label>
+            <label class="field-label" style="margin-top:6px;">📞 Teléfono (aparece en el texto de la publicación)</label>
+            <input id="s_phone" placeholder="Ej: 5555-5555" type="tel">
+            <label class="field-label" style="margin-top:6px;">💰 Precio (se muestra en la galería)</label>
+            <input id="s_price" placeholder="Ej: 250 USD" type="text">
+            <label class="field-label" style="margin-top:6px;">Estado</label>
+            <select id="s_availability">
+              <option value="disponible">Disponible</option>
+              <option value="vendido">Vendido</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Categoría</label>
+            <select id="s_category">
+              <option value="auto">🤖 Automática (según el texto)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Fecha y hora de publicación</label>
+            <input id="s_datetime" type="datetime-local" required>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-accent full">Programar publicación</button>
+      </form>
+
+      <!-- Modo lote -->
+      <form id="batchForm" class="composer-form hidden">
+        <label class="field-label">Cuentas destino (automático, aplica a todas las líneas)</label>
+        <div id="batchAccountsPicker" class="chip-picker"></div>
+
+        <label class="field-label">Destinos manuales (checklist, aplica a todas las líneas)</label>
+        <div id="batchDestinationsPicker" class="chip-picker"></div>
+
+        <label class="field-label">Texto / líneas de publicaciones</label>
+        <p class="hint">Una publicación por línea, formato: <span class="mono">texto | url_imagen | YYYY-MM-DDTHH:MM</span>. Puedes omitir la imagen y/o la fecha en una línea y se usará el valor por defecto de abajo.</p>
+        <textarea id="b_lines" rows="8" placeholder="Oferta 20% hoy | https://misitio.com/img1.jpg | 2026-07-16T09:00
+Nuevo producto disponible | https://misitio.com/img2.jpg | 2026-07-16T14:00"></textarea>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">URL de imagen por defecto</label>
+            <input id="b_image" placeholder="https://... (se usa si una línea no trae imagen)">
+            <label class="field-label" style="margin-top:6px;">O sube una foto desde tu PC</label>
+            <input id="b_image_file" type="file" accept="image/png,image/jpeg,image/gif,image/webp">
+            <div id="b_image_preview" class="image-preview hidden"></div>
+          </div>
+          <div>
+            <label class="field-label">Link por defecto (solo Facebook)</label>
+            <input id="b_link" placeholder="https://... (aplica a todas las líneas)">
+            <label class="checkbox-row">
+              <input type="checkbox" id="b_use_gallery">
+              <span>🖼️ Usar enlace de mi galería en todas las líneas</span>
+            </label>
+            <label class="field-label" style="margin-top:6px;">📞 Teléfono por defecto (aplica a todas las líneas)</label>
+            <input id="b_phone" placeholder="Ej: 5555-5555" type="tel">
+            <label class="field-label" style="margin-top:6px;">💰 Precio (aplica a todas las líneas)</label>
+            <input id="b_price" placeholder="Ej: 250 USD" type="text">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label">Categoría</label>
+            <select id="b_category">
+              <option value="auto">🤖 Automática (según el texto)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Fecha y hora por defecto</label>
+            <input id="b_datetime" type="datetime-local">
+            <p class="hint" style="margin-top:4px;">Se usa si una línea no trae su propia fecha.</p>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-accent full">Programar lote</button>
+      </form>
+    </section>
+
+    <!-- 4. Cola de publicaciones -->
+    <section class="panel queue-panel">
+      <div class="panel-head">
+        <h2>Cola de publicaciones</h2>
+        <button class="btn btn-ghost" id="refreshQueue">Actualizar</button>
+      </div>
+      <div id="queueList" class="queue-list"></div>
+      <datalist id="queue_folder_options"></datalist>
+    </section>
+
+    <!-- Galería (ocupa todo el ancho) -->
+    <section class="panel gallery-panel full-width" id="galeria">
+      <div class="panel-head">
+        <h2>Galería de publicaciones</h2>
+        <div class="panel-head-actions">
+          <button class="btn btn-ghost" id="openGalleryBtn" type="button">🔗 Entrar a la galería</button>
+          <button class="btn btn-ghost" id="refreshGallery">Actualizar</button>
+        </div>
+      </div>
+      <form id="galleryUrlForm" class="gallery-url-form">
+        <label class="field-label">Enlace público a la galería (se detecta solo)</label>
+        <div class="gallery-url-row">
+          <input id="gallery_url_input" placeholder="https://tudominio.com/galeria.html">
+          <button type="submit" class="btn btn-ghost">Guardar</button>
+        </div>
+        <p class="hint">Cualquier persona puede abrir esta página sin necesidad de contraseña. Por defecto usa la dirección de este mismo panel.</p>
+      </form>
+      <div id="galleryFilters" class="gallery-filters"></div>
+      <div id="galleryGrid" class="gallery-grid"></div>
+    </section>
+
+  </main>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

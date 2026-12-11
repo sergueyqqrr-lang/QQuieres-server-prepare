@@ -1,0 +1,1776 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>.QQuieres — Catálogo de productos</title>
+<meta name="description" content=".QQuieres: electrodomésticos, motos, herramientas, alimentos, ropa, zapatos y mucho más.">
+<meta name="theme-color" content="#0a0e13" id="metaThemeColor">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content=".QQuieres">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="gallery-pro.css">
+<style>
+  .hidden { display: none !important; }
+  .mono { font-variant-numeric: tabular-nums; }
+
+  :root {
+    --qq-orange: #ea580c;
+    --qq-orange-2: #f97316;
+    --qq-bg: #0a0e13;
+    --qq-surface: #121820;
+    --qq-text: #eef2f7;
+    --qq-muted: #8b97a8;
+  }
+
+  body.gallery-public {
+    background:
+      radial-gradient(ellipse 70% 45% at 15% -10%, rgba(234, 88, 12, 0.16), transparent 55%),
+      radial-gradient(ellipse 50% 40% at 100% 0%, rgba(249, 115, 22, 0.08), transparent 50%),
+      var(--qq-bg) !important;
+  }
+
+  /* ---- Header marca ---- */
+  .gp-header {
+    background: rgba(10, 14, 19, 0.9) !important;
+    border-bottom: 1px solid rgba(255,255,255,0.07) !important;
+  }
+
+  .qq-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+  }
+  .qq-logo-mark {
+    width: 44px;
+    height: 44px;
+    flex-shrink: 0;
+  }
+  .qq-logo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .qq-logo-name {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 1.35rem;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    color: var(--qq-text);
+  }
+  .qq-logo-name span {
+    color: var(--qq-orange);
+  }
+  .qq-logo-tag {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--qq-muted);
+    letter-spacing: 0.02em;
+  }
+
+  .gp-search {
+    background: var(--qq-surface) !important;
+    border-color: rgba(255,255,255,0.1) !important;
+  }
+
+  /* ---- Hero corto ---- */
+  .qq-hero {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 28px 24px 8px;
+  }
+  .qq-hero h2 {
+    margin: 0 0 8px;
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: clamp(1.35rem, 3vw, 1.75rem);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    color: var(--qq-text);
+  }
+  .qq-hero p {
+    margin: 0;
+    max-width: 540px;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--qq-muted);
+  }
+
+  /* ---- Categorías (portadas) ---- */
+  .gp-cat-card {
+    position: relative;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #1a222d;
+    border: 1px solid rgba(255,255,255,0.08);
+    aspect-ratio: 4 / 5;
+    cursor: pointer;
+    transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+  }
+  .gp-cat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 16px 40px rgba(0,0,0,0.5);
+    border-color: rgba(234, 88, 12, 0.45);
+  }
+  .gp-cat-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.35s ease;
+  }
+  .gp-cat-card:hover img { transform: scale(1.06); }
+  .gp-cat-card-overlay {
+    position: absolute;
+    inset: auto 0 0 0;
+    padding: 32px 14px 14px;
+    background: linear-gradient(to top, rgba(6,10,16,0.96) 0%, rgba(6,10,16,0.55) 55%, transparent 100%);
+  }
+  .gp-cat-card-title {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 1.1rem;
+    font-weight: 700;
+    color: #e8edf4;
+    margin-bottom: 4px;
+  }
+  .gp-cat-card-count {
+    font-size: 12px;
+    color: #a0aec0;
+  }
+  .gp-cat-card-badge {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+    font-size: 12px;
+    font-weight: 600;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: rgba(234, 88, 12, 0.9);
+    color: #fff;
+    border: none;
+  }
+
+  .gp-back-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+  }
+  .gp-back-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1);
+    background: #121820;
+    color: #e8edf4;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: inherit;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .gp-back-btn:hover {
+    background: #1e2836;
+    border-color: rgba(234, 88, 12, 0.4);
+  }
+  .gp-back-title {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 1.15rem;
+    font-weight: 600;
+    margin: 0;
+  }
+
+  /* ---- Foto grande de "esta publicación" (enlace directo) ---- */
+  .gp-detail {
+    display: grid;
+    grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+    gap: 28px;
+    margin-bottom: 12px;
+    padding: 20px;
+    background: var(--qq-surface);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 18px;
+  }
+  @media (max-width: 760px) {
+    .gp-detail { grid-template-columns: 1fr; }
+  }
+  .gp-detail-photo {
+    border-radius: 14px;
+    overflow: hidden;
+    background: #0d1219;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    max-height: 520px;
+  }
+  .gp-detail-photo img {
+    width: 100%;
+    height: 100%;
+    max-height: 520px;
+    object-fit: contain;
+    display: block;
+  }
+  .gp-detail-meta {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 10px;
+  }
+  .gp-detail-caption {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--qq-text);
+    line-height: 1.4;
+  }
+  .gp-detail-row {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--qq-muted);
+  }
+  .gp-related-heading {
+    font-family: 'Space Grotesk', system-ui, sans-serif;
+    font-size: 1.05rem;
+    font-weight: 600;
+    color: var(--qq-text);
+    margin: 4px 0 14px;
+    padding-top: 6px;
+    border-top: 1px solid rgba(255,255,255,0.07);
+  }
+
+  .gp-footer {
+    border-top: 1px solid rgba(255,255,255,0.06) !important;
+    color: var(--qq-muted) !important;
+  }
+  .gp-footer strong {
+    color: var(--qq-orange);
+    font-weight: 600;
+  }
+
+  .qq-phone-link {
+    display: none; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(234, 88, 12, 0.15);
+    border: 1px solid rgba(234, 88, 12, 0.4);
+    color: #ffd4b8; font-size: 13px; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .qq-phone-link.visible { display: inline-flex; }
+  .qq-phone-link:hover { background: rgba(234, 88, 12, 0.28); }
+  .qq-float-call {
+    display: none; position: fixed; right: 18px; bottom: 18px; z-index: 9990;
+    align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px;
+    background: linear-gradient(135deg, #ea580c, #c2410c);
+    color: #fff; font-weight: 600; font-size: 14px; text-decoration: none;
+    box-shadow: 0 8px 28px rgba(234, 88, 12, 0.45);
+  }
+  .qq-float-call.visible { display: inline-flex; }
+  .qq-float-call:hover { transform: translateY(-2px); }
+  .gallery-phone {
+    display: inline-flex; align-items: center; gap: 4px;
+    margin-top: 6px; font-size: 12px; font-weight: 600;
+    color: #86efac; text-decoration: none;
+  }
+  .gallery-phone:hover { text-decoration: underline; }
+  .g-lb-phone { display: none; margin-top: 12px; }
+  .g-lb-phone.visible { display: block; }
+  .g-lb-phone a {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 10px;
+    background: rgba(34, 197, 94, 0.15);
+    border: 1px solid rgba(34, 197, 94, 0.35);
+    color: #86efac; font-weight: 600; font-size: 14px; text-decoration: none;
+  }
+
+  .qq-float-wa {
+    display: none; position: fixed; right: 18px; bottom: 72px; z-index: 9990;
+    align-items: center; gap: 10px; padding: 12px 18px; border-radius: 999px;
+    background: linear-gradient(135deg, #25d366, #128c7e);
+    color: #fff; font-weight: 600; font-size: 14px; text-decoration: none;
+    box-shadow: 0 8px 28px rgba(37, 211, 102, 0.4);
+  }
+  .qq-float-wa.visible { display: inline-flex; }
+  .qq-float-wa:hover { transform: translateY(-2px); box-shadow: 0 12px 32px rgba(37, 211, 102, 0.5); }
+  .qq-wa-link {
+    display: none; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px;
+    background: rgba(37, 211, 102, 0.15);
+    border: 1px solid rgba(37, 211, 102, 0.45);
+    color: #86efac; font-size: 13px; font-weight: 600;
+    text-decoration: none; white-space: nowrap;
+  }
+  .qq-wa-link.visible { display: inline-flex; }
+  .qq-wa-link:hover { background: rgba(37, 211, 102, 0.28); }
+  .g-lb-wa { display: none; margin-top: 8px; }
+  .g-lb-wa.visible { display: block; }
+  .g-lb-wa a {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 10px 16px; border-radius: 10px;
+    background: rgba(37, 211, 102, 0.15);
+    border: 1px solid rgba(37, 211, 102, 0.4);
+    color: #86efac; font-weight: 600; font-size: 14px; text-decoration: none;
+  }
+
+  :root, [data-theme="dark"] {
+    --qq-orange: #ea580c; --qq-orange-2: #f97316; --qq-bg: #0a0e13; --qq-surface: #121820;
+    --qq-text: #eef2f7; --qq-muted: #8b97a8; --qq-border: rgba(255,255,255,0.08); --qq-card: #1a222d;
+  }
+  [data-theme="light"] {
+    --qq-bg: #f4f6f9; --qq-surface: #fff; --qq-text: #0f172a; --qq-muted: #64748b;
+    --qq-border: rgba(15,23,42,0.1); --qq-card: #fff;
+  }
+  body.gallery-public { color: var(--qq-text); }
+  .qq-theme-btn, .qq-compare-btn {
+    border: 1px solid var(--qq-border); background: var(--qq-surface); color: var(--qq-text);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .qq-header-tools { display: flex; align-items: center; gap: 8px; }
+  .qq-compare-bar {
+    position: fixed; left: 50%; transform: translateX(-50%); bottom: 18px; z-index: 80;
+    display: none; gap: 10px; align-items: center; background: var(--qq-surface);
+    border: 1px solid var(--qq-border); border-radius: 16px; padding: 10px 14px;
+    box-shadow: 0 12px 40px rgba(0,0,0,.35); max-width: calc(100% - 24px);
+  }
+  .qq-compare-bar.visible { display: flex; flex-wrap: wrap; }
+  .qq-compare-bar .qq-compare-count { font-size: 13px; color: var(--qq-muted); }
+  .qq-compare-bar button.primary {
+    background: var(--qq-orange); color: #fff; border: 0; border-radius: 10px; padding: 8px 14px; font-weight: 600; cursor: pointer;
+  }
+  .qq-compare-bar button.ghost {
+    background: transparent; border: 1px solid var(--qq-border); color: var(--qq-text);
+    border-radius: 10px; padding: 8px 12px; cursor: pointer;
+  }
+  .qq-compare-modal {
+    position: fixed; inset: 0; z-index: 100; background: rgba(0,0,0,.65);
+    display: none; align-items: center; justify-content: center; padding: 16px;
+  }
+  .qq-compare-modal.open { display: flex; }
+  .qq-compare-panel {
+    background: var(--qq-surface); color: var(--qq-text); border-radius: 16px; max-width: 980px;
+    width: 100%; max-height: 90vh; overflow: auto; border: 1px solid var(--qq-border); padding: 16px;
+  }
+  .qq-compare-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .qq-compare-card { border: 1px solid var(--qq-border); border-radius: 12px; padding: 10px; background: var(--qq-card); }
+  .qq-compare-card img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 8px; background: #111; }
+  .qq-compare-card h3 { font-size: 14px; margin: 8px 0 4px; }
+  .qq-compare-card .meta { font-size: 12px; color: var(--qq-muted); }
+  .qq-compare-actions { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .gallery-item { position: relative; }
+  .qq-item-actions { position: absolute; top: 8px; right: 8px; display: flex; gap: 6px; z-index: 3; }
+  .qq-item-actions button {
+    border: 0; border-radius: 8px; background: rgba(0,0,0,.55); color: #fff; font-size: 11px; padding: 6px 8px; cursor: pointer;
+  }
+  .qq-item-actions button.active { background: var(--qq-orange); }
+  .qq-item-actions a {
+    border-radius: 8px; background: #25D366; color: #fff; font-size: 11px; padding: 6px 8px; text-decoration: none;
+  }
+
+  .qq-price-badge {
+    position: absolute; left: 8px; top: 8px; z-index: 4;
+    background: rgba(234,88,12,0.95); color: #fff; font-weight: 700;
+    font-size: 14px; padding: 7px 12px; border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+    pointer-events: none;
+  }
+
+  .gallery-overlay .qq-cap-price {
+    display: inline-block;
+    font-weight: 700;
+    font-size: 13px;
+    color: #fff;
+    background: rgba(234, 88, 12, 0.95);
+    border: 1px solid rgba(251, 146, 60, 0.9);
+    margin: 0 0 8px;
+    padding: 5px 11px;
+    border-radius: 999px;
+    line-height: 1.25;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.25);
+  }
+  .gallery-overlay .qq-cap-text {
+    display: block;
+    line-height: 1.35;
+  }
+  .gp-detail-price {
+    display: inline-block;
+    margin: 0 0 10px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgba(234, 88, 12, 0.2);
+    border: 1px solid rgba(234, 88, 12, 0.45);
+    color: #fdba74;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .gp-detail-price:empty, .gp-detail-price:not(.visible) { display: none; }
+
+
+  .qq-tools {
+    max-width: 1200px; margin: 0 auto; padding: 8px 24px 12px;
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+  }
+  .qq-tools label {
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: 11px; color: var(--qq-muted);
+  }
+  .qq-tools select, .qq-tools input[type="number"] {
+    background: var(--qq-surface); color: var(--qq-text);
+    border: 1px solid var(--qq-border); border-radius: 10px;
+    padding: 8px 10px; font-size: 13px; min-width: 110px; font-family: inherit;
+  }
+  .qq-tools .qq-fav-filter {
+    flex-direction: row; align-items: center; gap: 8px;
+    padding: 8px 12px; border: 1px solid var(--qq-border); border-radius: 10px;
+    background: var(--qq-surface); cursor: pointer; color: var(--qq-text);
+    font-size: 13px; user-select: none;
+  }
+  .qq-tools .qq-fav-filter input { accent-color: var(--qq-orange); }
+  .qq-status-pill {
+    display: inline-block; margin: 0 0 6px; padding: 3px 9px;
+    border-radius: 999px; font-size: 11px; font-weight: 700;
+  }
+  .qq-status-pill.disponible {
+    background: rgba(34, 197, 94, 0.2); color: #86efac;
+    border: 1px solid rgba(34, 197, 94, 0.45);
+  }
+  .qq-status-pill.vendido {
+    background: rgba(148, 163, 184, 0.25); color: #cbd5e1;
+    border: 1px solid rgba(148, 163, 184, 0.4);
+  }
+  .gp-detail-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0 4px; }
+  .gp-detail-actions button {
+    border: 1px solid var(--qq-border); background: var(--qq-surface); color: var(--qq-text);
+    border-radius: 10px; padding: 8px 12px; font-size: 13px; cursor: pointer; font-family: inherit;
+  }
+  .gp-detail-actions button.active {
+    background: rgba(234, 88, 12, 0.2); border-color: var(--qq-orange); color: #fdba74;
+  }
+
+
+  .gp-detail-actions a.qq-share-wa {
+    display: inline-block;
+    text-decoration: none;
+    border: 1px solid rgba(37, 211, 102, 0.5);
+    background: rgba(37, 211, 102, 0.15);
+    color: #86efac;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+  }
+
+</style>
+</head>
+<body class="gallery-public">
+  <header class="gp-header">
+    <div class="gp-header-inner">
+      <a class="qq-logo" href="galeria.html" aria-label=".QQuieres inicio">
+        <!-- Logo SVG profesional: punto + Q estilizada (descubrimiento / catálogo) -->
+        <svg class="qq-logo-mark" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <rect width="48" height="48" rx="12" fill="#ea580c"/>
+          <rect x="2" y="2" width="44" height="44" rx="10" fill="url(#qqGrad)"/>
+          <defs>
+            <linearGradient id="qqGrad" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+              <stop stop-color="#f97316"/>
+              <stop offset="1" stop-color="#c2410c"/>
+            </linearGradient>
+          </defs>
+          <!-- Punto del nombre -->
+          <circle cx="14" cy="18" r="3.2" fill="#fff"/>
+          <!-- Q estilizada -->
+          <path d="M28.5 14.5c-5 0-9 4-9 9s4 9 9 9c2.1 0 4-.7 5.5-1.9l2.2 2.2c.4.4 1 .4 1.4 0 .4-.4.4-1 0-1.4l-2.1-2.1c1.4-1.7 2.2-3.9 2.2-6.3 0-5-4-9-9.2-9zm0 3.2c3.3 0 5.9 2.6 5.9 5.8s-2.6 5.8-5.9 5.8-5.9-2.6-5.9-5.8 2.6-5.8 5.9-5.8z" fill="#fff"/>
+          <!-- Línea sutil tipo “catálogo / estantería” -->
+          <path d="M11 34h26" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 37.5h12" stroke="rgba(255,255,255,0.2)" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <div class="qq-logo-text">
+          <div class="qq-logo-name"><span>.</span>QQuieres</div>
+          <div class="qq-logo-tag">Catálogo de productos</div>
+        </div>
+      </a>
+      <a class="qq-phone-link" id="qqHeaderPhone" href="#" aria-label="Llamar">
+        <span aria-hidden="true">📞</span>
+        <span class="qq-phone-label" id="qqHeaderPhoneLabel"></span>
+      </a>
+      <div class="qq-header-tools">
+        <button type="button" class="qq-theme-btn" id="qqThemeBtn" title="Cambiar tema">🌓 Tema</button>
+        <a class="qq-wa-link" id="qqHeaderWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">
+          <span aria-hidden="true">💬</span>
+          <span>WhatsApp</span>
+        </a>
+      </div>
+      <div class="gp-search" style="display:flex;flex-direction:column;gap:8px;min-width:min(100%,320px);">
+        <div style="display:flex;align-items:center;gap:8px;width:100%;">
+          <span aria-hidden="true">🔍</span>
+          <input type="search" id="gpSearch" placeholder="Ej: mejores TV calidad precio…" autocomplete="off" style="flex:1;min-width:0;">
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;color:#8b97a8;cursor:pointer;user-select:none;">
+          <input type="checkbox" id="gpAiSearch" style="accent-color:#ea580c;">
+          Búsqueda avanzada con IA
+        </label>
+      </div>
+    </div>
+  </header>
+
+  <section class="qq-hero">
+    <h2>Encuentra lo que buscas</h2>
+    <p>Electrodomésticos, motos, herramientas, alimentos, ropa, zapatos y mucho más. Elige una categoría para ver los productos.</p>
+  </section>
+
+  <div class="qq-tools" id="qqTools">
+    <label>Ordenar
+      <select id="qqSort">
+        <option value="recent">Más recientes</option>
+        <option value="price_asc">Precio: menor a mayor</option>
+        <option value="price_desc">Precio: mayor a menor</option>
+      </select>
+    </label>
+    <label>Precio mín.
+      <input type="number" id="qqPriceMin" placeholder="0" min="0" step="any">
+    </label>
+    <label>Precio máx.
+      <input type="number" id="qqPriceMax" placeholder="—" min="0" step="any">
+    </label>
+    <label>Estado
+      <select id="qqAvail">
+        <option value="all">Todos</option>
+        <option value="disponible">Disponibles</option>
+        <option value="vendido">Vendidos</option>
+      </select>
+    </label>
+    <label class="qq-fav-filter"><input type="checkbox" id="qqOnlyFavs"> Solo favoritos</label>
+  </div>
+
+
+  <main class="gp-main">
+    <div class="gp-toolbar">
+      <div>
+        <h2 id="gpHeading">Categorías</h2>
+        <div class="gp-count" id="gpCount">Cargando…</div>
+      </div>
+    </div>
+
+    <div class="gp-back-bar hidden" id="gpBackBar">
+      <button type="button" class="gp-back-btn" id="gpBackBtn">← Todas las categorías</button>
+      <h2 class="gp-back-title" id="gpBackTitle"></h2>
+    </div>
+
+    <!-- Foto grande de "esta publicación en particular" (cuando se entra por
+         el enlace directo de una publicación). Debajo va el encabezado de
+         relacionadas y luego la cuadrícula normal (#gpGrid), ya filtrada a
+         la misma categoría. -->
+    <section class="gp-detail hidden" id="gpDetail">
+      <div class="gp-detail-photo">
+        <img id="gpDetailImg" src="" alt="">
+      </div>
+      <div class="gp-detail-meta">
+        <div id="gpDetailStatus" class="qq-status-pill disponible" hidden></div>
+        <div id="gpDetailPrice" class="gp-detail-price" hidden></div>
+        <div class="gp-detail-row">
+          <span id="gpDetailCat"></span>
+          <span id="gpDetailDate" class="mono"></span>
+        </div>
+        <div class="g-lb-phone" id="gpDetailPhone">
+          <a id="gpDetailPhoneLink" href="#">📞 <span id="gpDetailPhoneText"></span></a>
+        </div>
+        <div class="g-lb-wa" id="gpDetailWa">
+          <a id="gpDetailWaLink" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+        </div>
+        <div class="gp-detail-actions" id="gpDetailFavWrap"></div>
+        <div class="gp-detail-caption" id="gpDetailCaption"></div>
+      </div>
+    </section>
+    <h3 class="gp-related-heading hidden" id="gpRelatedHeading">📦 Publicaciones relacionadas</h3>
+
+    <div class="gallery-grid" id="gpGrid"></div>
+    <div class="gp-empty hidden" id="gpEmpty">
+      <div class="gp-empty-icon">📦</div>
+      <p>Aún no hay productos con imagen en el catálogo.</p>
+    </div>
+  </main>
+
+  <footer class="gp-footer">
+    <strong>.QQuieres</strong> · catálogo de productos · actualizado automáticamente
+  </footer>
+
+  <a class="qq-float-wa" id="qqFloatWa" href="#" target="_blank" rel="noopener" aria-label="WhatsApp">💬 WhatsApp</a>
+  <a class="qq-float-call" id="qqFloatCall" href="#" aria-label="Llamar">📞 Llamar</a>
+
+  <div class="g-lightbox" id="gpLightbox" role="dialog" aria-modal="true" aria-label="Vista del producto">
+    <div class="g-lightbox-inner">
+      <button type="button" class="g-lightbox-close" id="gpLbClose" aria-label="Cerrar">×</button>
+      <button type="button" class="g-lightbox-nav prev" id="gpLbPrev" aria-label="Anterior">‹</button>
+      <button type="button" class="g-lightbox-nav next" id="gpLbNext" aria-label="Siguiente">›</button>
+      <div class="g-lightbox-img-wrap">
+        <img id="gpLbImg" src="" alt="">
+      </div>
+      <div class="g-lightbox-meta">
+        <div class="g-lb-caption" id="gpLbCaption"></div>
+        <div class="g-lb-row">
+          <span id="gpLbCat"></span>
+          <span id="gpLbDate"></span>
+          <span id="gpLbStatus"></span>
+        </div>
+        <div class="g-lb-phone" id="gpLbPhone">
+          <a id="gpLbPhoneLink" href="#">📞 <span id="gpLbPhoneText"></span></a>
+        </div>
+        <div class="g-lb-wa" id="gpLbWa">
+          <a id="gpLbWaLink" href="#" target="_blank" rel="noopener">💬 WhatsApp</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function () {
+  const statusLabel = {
+    pending: 'Disponible pronto',
+    publishing: 'Publicando',
+    published: 'Disponible',
+    failed: 'No disponible'
+  };
+
+  let allPosts = [];
+  let categories = [];
+  let activeCategory = null;
+  let search = '';
+  let aiSearch = false;
+  let sortMode = 'recent';
+  let priceMin = null;
+  let priceMax = null;
+  let availFilter = 'all';
+  let onlyFavs = false;
+  const FAV_KEY = 'qq_gallery_favs';
+  let favIds = [];
+  let viewList = [];
+  let compareIds = [];
+  const COMPARE_MAX = 3;
+  const COMPARE_KEY = 'qq_compare_ids';
+  let lbIndex = 0;
+  let globalPhone = ''; // solo lo configura el admin en el panel
+  let didOpenFromLink = false; // para que el enlace directo solo actúe UNA vez
+  let detailPost = null; // publicación mostrada en grande (entrada por enlace directo)
+
+  // El enlace que genera la app para cada publicación trae "?post=ID": así
+  // sabe la galería a qué foto en particular tiene que llevar al visitante.
+  function getRequestedPostId() {
+    let raw = new URLSearchParams(window.location.search).get('post');
+    if (raw == null || raw === '') {
+      // respaldos: #post=123 o /galeria.html?post=123 con espacios
+      const hash = (window.location.hash || '').replace(/^#/, '');
+      if (hash) {
+        const hp = new URLSearchParams(hash.startsWith('post=') ? hash : hash);
+        raw = hp.get('post') || (hash.match(/post=(\d+)/) || [])[1];
+      }
+    }
+    const id = raw != null && raw !== '' ? Number(String(raw).trim()) : NaN;
+    return Number.isFinite(id) ? id : null;
+  }
+
+  const el = {
+    grid: document.getElementById('gpGrid'),
+    count: document.getElementById('gpCount'),
+    heading: document.getElementById('gpHeading'),
+    empty: document.getElementById('gpEmpty'),
+    search: document.getElementById('gpSearch'),
+    sort: document.getElementById('qqSort'),
+    priceMin: document.getElementById('qqPriceMin'),
+    priceMax: document.getElementById('qqPriceMax'),
+    avail: document.getElementById('qqAvail'),
+    onlyFavs: document.getElementById('qqOnlyFavs'),
+    aiSearch: document.getElementById('gpAiSearch'),
+    backBar: document.getElementById('gpBackBar'),
+    backBtn: document.getElementById('gpBackBtn'),
+    backTitle: document.getElementById('gpBackTitle'),
+    lb: document.getElementById('gpLightbox'),
+    lbImg: document.getElementById('gpLbImg'),
+    lbCaption: document.getElementById('gpLbCaption'),
+    lbCat: document.getElementById('gpLbCat'),
+    lbDate: document.getElementById('gpLbDate'),
+    lbStatus: document.getElementById('gpLbStatus'),
+    lbPhone: document.getElementById('gpLbPhone'),
+    lbPhoneLink: document.getElementById('gpLbPhoneLink'),
+    lbPhoneText: document.getElementById('gpLbPhoneText'),
+    headerPhone: document.getElementById('qqHeaderPhone'),
+    headerPhoneLabel: document.getElementById('qqHeaderPhoneLabel'),
+    floatCall: document.getElementById('qqFloatCall'),
+    headerWa: document.getElementById('qqHeaderWa'),
+    floatWa: document.getElementById('qqFloatWa'),
+    lbWa: document.getElementById('gpLbWa'),
+    lbWaLink: document.getElementById('gpLbWaLink'),
+    detail: document.getElementById('gpDetail'),
+    detailImg: document.getElementById('gpDetailImg'),
+    detailCaption: document.getElementById('gpDetailCaption'),
+    detailCat: document.getElementById('gpDetailCat'),
+    detailDate: document.getElementById('gpDetailDate'),
+    detailPhone: document.getElementById('gpDetailPhone'),
+    detailPhoneLink: document.getElementById('gpDetailPhoneLink'),
+    detailPhoneText: document.getElementById('gpDetailPhoneText'),
+    detailWa: document.getElementById('gpDetailWa'),
+    detailWaLink: document.getElementById('gpDetailWaLink'),
+    relatedHeading: document.getElementById('gpRelatedHeading'),
+    themeBtn: document.getElementById('qqThemeBtn'),
+    compareBar: document.getElementById('qqCompareBar'),
+    compareCount: document.getElementById('qqCompareCount'),
+    compareOpen: document.getElementById('qqCompareOpen'),
+    compareClear: document.getElementById('qqCompareClear'),
+    compareModal: document.getElementById('qqCompareModal'),
+    compareGrid: document.getElementById('qqCompareGrid'),
+    compareClose: document.getElementById('qqCompareClose'),
+  };
+
+  function escapeHtml(str) {
+    const d = document.createElement('div');
+    d.textContent = str || '';
+    return d.innerHTML;
+  }
+
+  function phoneHref(phone) {
+    const cleaned = String(phone || '').replace(/[^\d+]/g, '');
+    return cleaned ? 'tel:' + cleaned : '#';
+  }
+  /** wa.me necesita solo dígitos (con código de país, sin + ni espacios). */
+  function whatsappHref(phone, message) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    if (!digits) return '#';
+    let url = 'https://wa.me/' + digits;
+    if (message) url += '?text=' + encodeURIComponent(message);
+    return url;
+  }
+  function displayPhone(phone) {
+    return String(phone || '').trim();
+  }
+  function applyGlobalPhone(phone) {
+    globalPhone = displayPhone(phone);
+    if (globalPhone) {
+      const href = phoneHref(globalPhone);
+      const wa = whatsappHref(globalPhone, 'Hola, vi un producto en .QQuieres y me interesa.');
+      el.headerPhone.href = href;
+      el.headerPhoneLabel.textContent = globalPhone;
+      el.headerPhone.classList.add('visible');
+      el.floatCall.href = href;
+      el.floatCall.classList.add('visible');
+      if (el.headerWa) {
+        el.headerWa.href = wa;
+        el.headerWa.classList.add('visible');
+      }
+      if (el.floatWa) {
+        el.floatWa.href = wa;
+        el.floatWa.classList.add('visible');
+      }
+    } else {
+      el.headerPhone.classList.remove('visible');
+      el.floatCall.classList.remove('visible');
+      if (el.headerWa) el.headerWa.classList.remove('visible');
+      if (el.floatWa) el.floatWa.classList.remove('visible');
+    }
+  }
+  function productPhoneHtml(p) {
+    const phone = displayPhone(p.phone) || globalPhone;
+    if (!phone) return '';
+    const msg = 'Hola, me interesa este producto de .QQuieres: ' + (p.caption || '').slice(0, 80);
+    return '<a class="gallery-phone" href="' + phoneHref(phone) + '" onclick="event.stopPropagation()">📞 ' + escapeHtml(phone) + '</a> ' +
+      '<a class="gallery-phone" href="' + whatsappHref(phone, msg) + '" target="_blank" rel="noopener" onclick="event.stopPropagation()">💬 WhatsApp</a>';
+  }
+
+  function getCat(id) {
+    return categories.find(c => c.id === id) || { id, label: id || 'General', emoji: '📦' };
+  }
+
+
+  function systemTheme() {
+    return window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+  }
+  function applyTheme(theme) {
+    const t = theme === 'light' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', t);
+    document.body.setAttribute('data-theme', t);
+    const meta = document.getElementById('metaThemeColor');
+    if (meta) meta.setAttribute('content', t === 'light' ? '#f4f6f9' : '#0a0e13');
+    try { localStorage.setItem('qq_theme', t); } catch (_) {}
+    if (el.themeBtn) el.themeBtn.textContent = t === 'light' ? 'Oscuro' : 'Claro';
+  }
+  function initTheme() {
+    let saved = null;
+    try { saved = localStorage.getItem('qq_theme'); } catch (_) {}
+    applyTheme(saved || systemTheme());
+    if (el.themeBtn) {
+      el.themeBtn.addEventListener('click', () => {
+        const cur = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const next = cur === 'light' ? 'dark' : 'light';
+        try { localStorage.setItem('qq_theme_manual', '1'); } catch (_) {}
+        applyTheme(next);
+      });
+    }
+  }
+  function productWhatsAppMessage(p) {
+    const caption = (p.caption || 'este producto').replace(/\s+/g, ' ').trim().slice(0, 160);
+    const link = window.location.origin + window.location.pathname + '?post=' + encodeURIComponent(p.id);
+    return 'Hola, me interesa este producto de .QQuieres:\n' + caption + '\n' + link;
+  }
+  function productWhatsAppUrl(p) {
+    const phone = (typeof displayPhone === 'function' ? displayPhone(p.phone) : p.phone) || globalPhone || '';
+    const digits = String(phone || '').replace(/[^\d]/g, '');
+    const msg = productWhatsAppMessage(p);
+    if (digits) return 'https://wa.me/' + digits + '?text=' + encodeURIComponent(msg);
+    return 'https://wa.me/?text=' + encodeURIComponent(msg);
+  }
+  function loadCompare() {
+    try {
+      const raw = localStorage.getItem(COMPARE_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      compareIds = Array.isArray(arr) ? arr.map(Number).filter(Boolean).slice(0, COMPARE_MAX) : [];
+    } catch (_) { compareIds = []; }
+  }
+  function saveCompare() {
+    try { localStorage.setItem(COMPARE_KEY, JSON.stringify(compareIds)); } catch (_) {}
+  }
+  function toggleCompare(id) {
+    id = Number(id);
+    const i = compareIds.indexOf(id);
+    if (i >= 0) compareIds.splice(i, 1);
+    else {
+      if (compareIds.length >= COMPARE_MAX) {
+        alert('Puedes comparar maximo ' + COMPARE_MAX + ' productos.');
+        return;
+      }
+      compareIds.push(id);
+    }
+    saveCompare();
+    updateCompareBar();
+    document.querySelectorAll('[data-compare-id]').forEach(btn => {
+      const bid = Number(btn.getAttribute('data-compare-id'));
+      btn.classList.toggle('active', compareIds.includes(bid));
+      btn.textContent = compareIds.includes(bid) ? 'OK Comparar' : 'Comparar';
+    });
+  }
+  function updateCompareBar() {
+    if (!el.compareBar) return;
+    const n = compareIds.length;
+    if (n === 0) el.compareBar.classList.remove('visible');
+    else el.compareBar.classList.add('visible');
+    if (el.compareCount) el.compareCount.textContent = n + (n === 1 ? ' producto' : ' productos');
+  }
+  function openCompareModal() {
+    if (!el.compareModal || !el.compareGrid) return;
+    const items = compareIds.map(id => allPosts.find(p => Number(p.id) === Number(id))).filter(Boolean);
+    if (!items.length) return;
+    el.compareGrid.innerHTML = items.map(p => {
+      const cat = getCat(p.category);
+      const wa = productWhatsAppUrl(p);
+      return '<div class="qq-compare-card"><img src="' + escapeHtml(p.image_url || '') + '" alt=""><h3>' +
+        escapeHtml((p.caption || '').slice(0, 90) || 'Producto') + '</h3><div class="meta">' +
+        escapeHtml((cat.emoji || '') + ' ' + (cat.label || p.category || '')) + '</div><div class="qq-compare-actions">' +
+        '<a style="background:#25D366;color:#fff;text-decoration:none;padding:8px 10px;border-radius:8px;font-size:12px;" href="' +
+        wa + '" target="_blank" rel="noopener">WhatsApp</a>' +
+        '<button type="button" class="qq-theme-btn" data-open-post="' + p.id + '">Ver</button></div></div>';
+    }).join('');
+    el.compareGrid.querySelectorAll('[data-open-post]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const post = allPosts.find(x => Number(x.id) === Number(btn.getAttribute('data-open-post')));
+        if (!post) return;
+        closeCompareModal();
+        detailPost = post;
+        activeCategory = post.category || 'general';
+        render();
+      });
+    });
+    el.compareModal.classList.add('open');
+  }
+  function closeCompareModal() {
+    if (!el.compareModal) return;
+    el.compareModal.classList.remove('open');
+  }
+  function initCompareUi() {
+    loadCompare();
+    updateCompareBar();
+    if (el.compareOpen) el.compareOpen.addEventListener('click', openCompareModal);
+    if (el.compareClear) el.compareClear.addEventListener('click', () => {
+      compareIds = []; saveCompare(); updateCompareBar();
+      document.querySelectorAll('[data-compare-id]').forEach(btn => { btn.classList.remove('active'); btn.textContent = 'Comparar'; });
+    });
+    if (el.compareClose) el.compareClose.addEventListener('click', closeCompareModal);
+    if (el.compareModal) el.compareModal.addEventListener('click', (e) => { if (e.target === el.compareModal) closeCompareModal(); });
+  }
+  function tokenizeCaption(text) {
+    return normalizeText(text).split(/[^a-z0-9]+/).filter(w => w.length >= 3)
+      .filter(w => ['para','con','los','las','una','por','del','que','mas','muy','sin','este','esta','como'].indexOf(w) < 0);
+  }
+  function similarScore(base, other) {
+    if (!other || Number(other.id) === Number(base.id)) return -1;
+    let score = 0;
+    if ((other.category || 'general') === (base.category || 'general')) score += 30;
+    const a = new Set(tokenizeCaption(base.caption || ''));
+    tokenizeCaption(other.caption || '').forEach(w => { if (a.has(w)) score += 8; });
+    return score;
+  }
+  function findSimilarPosts(p) {
+    return allPosts.filter(x => x.image_url).map(x => ({ x, s: similarScore(p, x) }))
+      .filter(o => o.s >= 30 || (o.s >= 16 && (o.x.category || '') === (p.category || '')))
+      .sort((a, b) => b.s - a.s).map(o => o.x).slice(0, 24);
+  }
+
+
+  function loadFavs() {
+    try {
+      const raw = localStorage.getItem(FAV_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      favIds = Array.isArray(arr) ? arr.map(Number).filter(Boolean) : [];
+    } catch (_) { favIds = []; }
+  }
+  function saveFavs() {
+    try { localStorage.setItem(FAV_KEY, JSON.stringify(favIds)); } catch (_) {}
+  }
+  function isFav(id) { return favIds.indexOf(Number(id)) >= 0; }
+  function toggleFav(id) {
+    id = Number(id);
+    const i = favIds.indexOf(id);
+    if (i >= 0) favIds.splice(i, 1); else favIds.push(id);
+    saveFavs();
+  }
+  function parsePriceNumber(p) {
+    const { price } = extractPriceAndCaption(p);
+    if (!price) return null;
+    const m = String(price).replace(/\s/g, '').match(/(\d+(?:[.,]\d+)?)/);
+    if (!m) return null;
+    let raw = m[1];
+    if (raw.indexOf(',') >= 0 && raw.indexOf('.') >= 0) {
+      raw = raw.lastIndexOf(',') > raw.lastIndexOf('.') ? raw.replace(/\./g, '').replace(',', '.') : raw.replace(/,/g, '');
+    } else if (raw.indexOf(',') >= 0) {
+      const parts = raw.split(',');
+      raw = parts.length === 2 && parts[1].length <= 2 ? parts[0] + '.' + parts[1] : raw.replace(/,/g, '');
+    }
+    const n = parseFloat(raw);
+    return isNaN(n) ? null : n;
+  }
+  function getAvailability(p) {
+    const a = (p && p.availability) ? String(p.availability).toLowerCase() : 'disponible';
+    return a === 'vendido' ? 'vendido' : 'disponible';
+  }
+
+  function extractPriceAndCaption(p) {
+    let price = (p && p.price) ? String(p.price).trim() : '';
+    let caption = (p && p.caption) ? String(p.caption) : '';
+    // Si el precio vino metido en el texto: "Precio: 250 USD\n\n..."
+    const m = caption.match(/^\s*(?:💰\s*)?Precio:\s*(.+?)\s*(?:\n\n|\n|$)/i);
+    if (m) {
+      if (!price) price = m[1].trim();
+      caption = caption.slice(m[0].length).trim();
+    }
+    // Quitar "💰 250 USD · " al inicio si quedó de versiones anteriores
+    caption = caption.replace(/^💰\s*[^·\n]+·\s*/u, '').trim();
+    return { price, caption: caption || '(sin descripción)' };
+  }
+  function priceBadgeHtml(p) {
+    // Ya no se muestra arriba de la foto; el precio va solo encima de la descripción.
+    return '';
+  }
+  function captionStackHtml(p) {
+    const { price, caption } = extractPriceAndCaption(p);
+    let html = '';
+    if (price) html += '<span class="qq-cap-price">' + escapeHtml(price) + '</span>';
+    html += '<span class="qq-cap-text">' + escapeHtml(caption) + '</span>';
+    return html;
+  }
+  function productShareUrl(p) {
+    return window.location.origin + window.location.pathname + '?post=' + encodeURIComponent(p.id);
+  }
+  function productShareWhatsAppUrl(p) {
+    const { price, caption } = extractPriceAndCaption(p);
+    let text = 'Mira este producto en .QQuieres';
+    if (price) text += '\nPrecio: ' + price;
+    if (caption) text += '\n' + String(caption).slice(0, 120);
+    text += '\n' + productShareUrl(p);
+    return 'https://wa.me/?text=' + encodeURIComponent(text);
+  }
+
+  function cardActionsHtml(p) {
+    return '';
+  }
+  function bindCardActions(root) {
+    (root || document).querySelectorAll('[data-compare-id]').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.preventDefault(); e.stopPropagation();
+        toggleCompare(btn.getAttribute('data-compare-id'));
+      });
+    });
+  }
+
+  function normalizeText(s) {
+    return String(s || '')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '');
+  }
+
+  // --- Búsqueda local inteligente (sin API externa) ---
+  const AI_SYNONYMS = {
+    tv: ['tv', 'tele', 'television', 'televisor', 'televisores', 'smart tv', 'smarttv'],
+    pc: ['pc', 'computadora', 'ordenador', 'laptop', 'notebook', 'cpu', 'torre', 'desktop', 'portatil'],
+    oferta: ['oferta', 'ofertas', 'descuento', 'rebaja', 'promo', 'promocion', 'barato', 'barata', 'economico', 'economica', 'liquidacion', '2x1', 'ganga', 'remate'],
+    memoria: ['memoria', 'ram', 'ddr', 'ddr4', 'ddr5'],
+    disco: ['disco', 'ssd', 'hdd', 'almacenamiento', 'nvme'],
+    grafica: ['grafica', 'video', 'gpu', 'nvidia', 'radeon', 'rtx', 'gtx'],
+    monitor: ['monitor', 'pantalla', 'display'],
+    teclado: ['teclado', 'keyboard'],
+    mouse: ['mouse', 'raton'],
+    juego: ['juego', 'gamer', 'gaming', 'jugar', 'fortnite', 'valorant'],
+    oficina: ['oficina', 'trabajo', 'office', 'estudio'],
+    moto: ['moto', 'motocicleta', 'scooter'],
+    electro: ['electrodomestico', 'electrodomesticos', 'nevera', 'lavadora', 'cocina', 'microondas', 'aire'],
+    ropa: ['ropa', 'camisa', 'pantalon', 'zapato', 'zapatos', 'vestido', 'tenis'],
+    comida: ['alimento', 'alimentos', 'comida'],
+    herramienta: ['herramienta', 'herramientas', 'taladro', 'llave'],
+    telefono: ['telefono', 'celular', 'movil', 'iphone', 'samsung', 'xiaomi', 'android']
+  };
+
+  const QUALITY_SIGNALS = [
+    // [palabra, puntos]
+    ['8k', 12], ['4k', 10], ['uhd', 9], ['oled', 12], ['qled', 11], ['full hd', 6], ['fullhd', 6], ['hd', 3],
+    ['smart', 5], ['android tv', 6], ['google tv', 6], ['wifi', 3], ['bluetooth', 2],
+    ['garantia', 6], ['garantizado', 5], ['nuevo', 4], ['sellado', 5], ['original', 5],
+    ['rtx', 8], ['gtx', 5], ['i7', 7], ['i5', 5], ['i9', 9], ['ryzen', 6],
+    ['ssd', 5], ['nvme', 6], ['ddr5', 5], ['ddr4', 3],
+    ['profesional', 4], ['premium', 5], ['alta calidad', 6], ['excelente', 3]
+  ];
+
+  const VALUE_SIGNALS = [
+    ['oferta', 8], ['descuento', 7], ['rebaja', 7], ['liquidacion', 9], ['promo', 5],
+    ['promocion', 5], ['barato', 6], ['barata', 6], ['economico', 5], ['economica', 5],
+    ['ganga', 8], ['remate', 7], ['2x1', 9], ['oportunidad', 6], ['unico', 2]
+  ];
+
+  const INTENT_PATTERNS = {
+    bestValue: /mejor(es)?|calidad.?precio|relacion calidad|vale la pena|recomend|top|ideal|opcion/,
+    cheap: /barat|econ[oó]mic|menor precio|lo mas barato|mas barato|low cost/,
+    premium: /mejor calidad|alta calidad|premium|profesional|lo mejor|mas calidad/,
+    offer: /oferta|descuento|promo|rebaja|liquidacion/
+  };
+
+  function expandQuery(query) {
+    const tokens = normalizeText(query).split(/[^a-z0-9]+/).filter(Boolean);
+    const expanded = new Set(tokens);
+    for (const t of tokens) {
+      for (const [key, words] of Object.entries(AI_SYNONYMS)) {
+        if (t === key || words.includes(t) || words.some(w => w.includes(t) || t.includes(w))) {
+          words.forEach(w => expanded.add(w));
+          expanded.add(key);
+        }
+      }
+    }
+    return [...expanded];
+  }
+
+  function detectIntent(query) {
+    const q = normalizeText(query);
+    return {
+      bestValue: INTENT_PATTERNS.bestValue.test(q),
+      cheap: INTENT_PATTERNS.cheap.test(q),
+      premium: INTENT_PATTERNS.premium.test(q),
+      offer: INTENT_PATTERNS.offer.test(q)
+    };
+  }
+
+  // Extrae el precio más plausible del texto (USD, $, cuc, cup, etc.)
+  function extractPrice(text) {
+    const t = String(text || '');
+    const patterns = [
+      /(?:usd|us\$|u\$s)\s*:?\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?)/i,
+      /\$\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?)/,
+      /(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?)\s*(?:usd|us\$|dolares?|cuc|mlc)/i,
+      /precio\s*:?\s*\$?\s*(\d{1,3}(?:[.,]\d{3})*(?:[.,]\d{1,2})?)/i
+    ];
+    const candidates = [];
+    for (const re of patterns) {
+      const m = t.match(re);
+      if (!m) continue;
+      let raw = m[1].replace(/\s/g, '');
+      // 1.250,50 -> 1250.50 ; 1,250.50 -> 1250.50 ; 250 -> 250
+      if (raw.includes(',') && raw.includes('.')) {
+        if (raw.lastIndexOf(',') > raw.lastIndexOf('.')) {
+          raw = raw.replace(/\./g, '').replace(',', '.');
+        } else {
+          raw = raw.replace(/,/g, '');
+        }
+      } else if (raw.includes(',')) {
+        const parts = raw.split(',');
+        raw = parts.length === 2 && parts[1].length <= 2
+          ? parts[0].replace(/\./g, '') + '.' + parts[1]
+          : raw.replace(/,/g, '');
+      }
+      const n = parseFloat(raw);
+      if (!isNaN(n) && n > 0 && n < 1000000) candidates.push(n);
+    }
+    if (!candidates.length) return null;
+    // Si hay varios, suele ser el más "de producto" (ni 1 ni números de teléfono)
+    candidates.sort((a, b) => a - b);
+    return candidates[Math.floor(candidates.length / 2)] || candidates[0];
+  }
+
+  function qualityScore(captionNorm) {
+    let s = 0;
+    for (const [word, pts] of QUALITY_SIGNALS) {
+      if (captionNorm.includes(word)) s += pts;
+    }
+    return s;
+  }
+
+  function valueDealScore(captionNorm) {
+    let s = 0;
+    for (const [word, pts] of VALUE_SIGNALS) {
+      if (captionNorm.includes(word)) s += pts;
+    }
+    return s;
+  }
+
+  function scorePost(p, query, useAi) {
+    const captionRaw = p.caption || '';
+    const caption = normalizeText(captionRaw);
+    const cat = normalizeText(p.category || '');
+    const q = normalizeText(query);
+    if (!q) return 1;
+
+    // Modo normal: coincidencia simple
+    if (!useAi) {
+      return caption.includes(q) ? 10 : 0;
+    }
+
+    const terms = expandQuery(query);
+    const intent = detectIntent(query);
+    let score = 0;
+
+    // Relevancia de texto
+    if (caption.includes(q)) score += 40;
+    for (const t of terms) {
+      if (t.length < 2) continue;
+      if (caption.includes(t)) score += 10;
+      if (cat.includes(t)) score += 6;
+    }
+    // Si no hay ninguna coincidencia de producto/término, fuera
+    const hasTermHit = terms.some(t => t.length >= 2 && (caption.includes(t) || cat.includes(t))) || caption.includes(q);
+    if (!hasTermHit && score < 40) return 0;
+
+    const qScore = qualityScore(caption);
+    const dealScore = valueDealScore(caption);
+    const price = extractPrice(captionRaw);
+
+    score += qScore * 0.8;
+    score += dealScore * 0.9;
+
+    // Calidad-precio / mejores opciones
+    if (intent.bestValue) {
+      score += 15;
+      score += qScore * 1.2;
+      score += dealScore * 1.4;
+      if (price != null) {
+        // Menor precio con calidad suma más (valor)
+        // Normalización suave: precios bajos ganan, pero no tanto si no hay calidad
+        const priceFactor = Math.max(0, 40 - Math.log10(price + 10) * 12);
+        score += priceFactor * (1 + qScore / 20);
+      } else {
+        // Sin precio visible, prioriza ofertas + calidad
+        score += dealScore + qScore * 0.5;
+      }
+    }
+
+    if (intent.cheap) {
+      score += dealScore * 1.5;
+      if (price != null) {
+        score += Math.max(0, 50 - Math.log10(price + 10) * 14);
+      }
+    }
+
+    if (intent.premium) {
+      score += qScore * 2;
+      if (price != null) score += Math.min(20, Math.log10(price + 10) * 5);
+    }
+
+    if (intent.offer) {
+      score += dealScore * 2;
+    }
+
+    // Recencia (ligera)
+    if (score > 0 && p.scheduled_at) {
+      const ageDays = (Date.now() - new Date(p.scheduled_at).getTime()) / 86400000;
+      if (ageDays < 7) score += 4;
+      else if (ageDays < 30) score += 2;
+    }
+
+    // Guardar datos para ordenación fina
+    p._aiMeta = { score, price, qScore, dealScore };
+    return score;
+  }
+
+  function postsWithImage() {
+    let list = allPosts.filter(p => p.image_url);
+    if (search) {
+      list = list
+        .map(p => {
+          const score = scorePost(p, search, aiSearch);
+          return { p, score, meta: p._aiMeta || {} };
+        })
+        .filter(x => x.score > 0)
+        .sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          const pa = a.meta.price, pb = b.meta.price;
+          if (pa != null && pb != null && pa !== pb) return pa - pb;
+          return 0;
+        })
+        .map(x => x.p);
+    }
+    list = list.filter(p => {
+      if (onlyFavs && !isFav(p.id)) return false;
+      if (availFilter !== 'all' && getAvailability(p) !== availFilter) return false;
+      const n = parsePriceNumber(p);
+      if (priceMin != null && (n == null || n < priceMin)) return false;
+      if (priceMax != null && (n == null || n > priceMax)) return false;
+      return true;
+    });
+    if (!search) {
+      list = list.slice().sort((a, b) => {
+        if (sortMode === 'price_asc' || sortMode === 'price_desc') {
+          const pa = parsePriceNumber(a), pb = parsePriceNumber(b);
+          if (pa == null && pb == null) return 0;
+          if (pa == null) return 1;
+          if (pb == null) return -1;
+          return sortMode === 'price_asc' ? (pa - pb) : (pb - pa);
+        }
+        return new Date(b.scheduled_at) - new Date(a.scheduled_at);
+      });
+    }
+    return list;
+  }
+
+
+  function categoryCovers() {
+    const map = new Map();
+    postsWithImage().forEach(p => {
+      const key = p.category || 'general';
+      if (!map.has(key)) map.set(key, []);
+      map.get(key).push(p);
+    });
+    const covers = [];
+    for (const [catId, items] of map.entries()) {
+      items.sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
+      covers.push({
+        categoryId: catId,
+        meta: getCat(catId),
+        cover: items[0],
+        count: items.length,
+        items
+      });
+    }
+    covers.sort((a, b) => a.meta.label.localeCompare(b.meta.label, 'es'));
+    return covers;
+  }
+
+  function render() {
+    // Por defecto, el bloque de "foto grande" y el encabezado de
+    // relacionadas se ocultan; renderDetail() los vuelve a mostrar si
+    // corresponde. Así no hay que repetir este apagado en cada función.
+    el.detail.classList.add('hidden');
+    el.relatedHeading.classList.add('hidden');
+
+    if (detailPost) renderDetail();
+    else if (activeCategory) renderCategoryPosts(activeCategory);
+    else renderCategoryCovers();
+  }
+
+  function renderCategoryCovers() {
+    el.backBar.classList.add('hidden');
+    el.heading.textContent = 'Categorías';
+    el.heading.classList.remove('hidden');
+
+    const covers = categoryCovers();
+    el.count.textContent = covers.length === 1
+      ? '1 categoría'
+      : covers.length + ' categorías';
+
+    if (covers.length === 0) {
+      el.grid.innerHTML = '';
+      el.empty.classList.remove('hidden');
+      return;
+    }
+    el.empty.classList.add('hidden');
+
+    el.grid.innerHTML = covers.map(c => `
+      <div class="gp-cat-card" data-cat="${escapeHtml(c.categoryId)}" role="button" tabindex="0">
+        <img src="${escapeHtml(c.cover.image_url)}" alt="" loading="lazy"
+             onerror="this.style.opacity='0.3'">
+        <span class="gp-cat-card-badge">${c.count} ${c.count === 1 ? 'producto' : 'productos'}</span>
+        <div class="gp-cat-card-overlay">
+          <div class="gp-cat-card-title">${c.meta.emoji} ${escapeHtml(c.meta.label)}</div>
+          <div class="gp-cat-card-count">Ver productos</div>
+        </div>
+      </div>
+    `).join('');
+
+    el.grid.querySelectorAll('.gp-cat-card').forEach(card => {
+      const open = () => {
+        activeCategory = card.dataset.cat;
+        render();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  function renderCategoryPosts(catId) {
+    const meta = getCat(catId);
+    el.heading.classList.add('hidden');
+    el.backBar.classList.remove('hidden');
+    el.backTitle.textContent = meta.emoji + ' ' + meta.label;
+
+    viewList = postsWithImage()
+      .filter(p => (p.category || 'general') === catId)
+      .sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
+
+    el.count.textContent = viewList.length === 1
+      ? '1 producto'
+      : viewList.length + ' productos';
+
+    if (viewList.length === 0) {
+      el.grid.innerHTML = '';
+      el.empty.classList.remove('hidden');
+      return;
+    }
+    el.empty.classList.add('hidden');
+
+    el.grid.innerHTML = viewList.map((p, i) => `
+      <div class="gallery-item status-border-${p.status}" data-index="${i}" role="button" tabindex="0">
+        ${cardActionsHtml(p)}${priceBadgeHtml(p)}
+        <img src="${escapeHtml(p.image_url)}" alt="" loading="lazy"
+             onerror="this.parentElement.classList.add('img-broken')">
+        <div class="gallery-cat-badge">${meta.emoji} ${escapeHtml(meta.label)}</div>
+        <span class="gallery-status gallery-status-${p.status}">${statusLabel[p.status] || p.status}</span>
+        <div class="gallery-overlay">
+          <div class="gallery-caption">${captionStackHtml(p)}</div>
+          <div class="gallery-date mono">${new Date(p.scheduled_at).toLocaleString('es-ES')}</div>
+        </div>
+      </div>
+    `).join('');
+
+    bindCardActions(el.grid);
+    el.grid.querySelectorAll('.gallery-item').forEach(card => {
+      const open = () => {
+        const idx = Number(card.dataset.index);
+        const p = viewList[idx];
+        if (!p) return;
+        // Misma ficha completa que al entrar por enlace (?post=)
+        detailPost = p;
+        activeCategory = p.category || 'general';
+        renderDetail();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  // Vista de "esta publicación en particular": foto grande arriba (con la
+  // barra "← Todas las categorías" ya visible por encima, igual que en
+  // cualquier categoría), y debajo el resto de fotos de la MISMA categoría
+  // como relacionadas.
+  function renderDetail() {
+    const p = detailPost;
+    const meta = getCat(p.category);
+
+    el.heading.classList.add('hidden');
+    el.backBar.classList.remove('hidden');
+    el.backTitle.textContent = meta.emoji + ' ' + meta.label;
+
+    // --- Foto grande ---
+    el.detail.classList.remove('hidden');
+    el.detailImg.src = p.image_url;
+    const _pc = extractPriceAndCaption(p);
+
+    // Orden fijo en la ficha:
+    // estado → precio → categoría/fecha → teléfono → WhatsApp contacto → compartir/favoritos → descripción AL FINAL
+    const stEl = document.getElementById('gpDetailStatus');
+    if (stEl) {
+      const st = getAvailability(p);
+      stEl.className = 'qq-status-pill ' + st;
+      stEl.textContent = st === 'vendido' ? 'Vendido' : 'Disponible';
+      stEl.hidden = false;
+    }
+    const priceEl = document.getElementById('gpDetailPrice');
+    if (priceEl) {
+      if (_pc.price) {
+        priceEl.textContent = _pc.price;
+        priceEl.classList.add('visible');
+        priceEl.hidden = false;
+      } else {
+        priceEl.textContent = '';
+        priceEl.classList.remove('visible');
+        priceEl.hidden = true;
+      }
+    }
+
+    const favWrap = document.getElementById('gpDetailFavWrap');
+    if (favWrap) {
+      const on = isFav(p.id);
+      const shareWa = productShareWhatsAppUrl(p);
+      favWrap.innerHTML =
+        '<button type="button" id="gpDetailFavBtn" class="' + (on ? 'active' : '') + '">' +
+          (on ? '★ En favoritos' : '☆ Añadir a favoritos') + '</button>' +
+        '<a id="gpShareWa" class="qq-share-wa" href="' + shareWa + '" target="_blank" rel="noopener">Compartir por WhatsApp</a>' +
+        '<button type="button" id="gpShareCopy">Copiar enlace</button>';
+      const btn = document.getElementById('gpDetailFavBtn');
+      if (btn) btn.onclick = function () {
+        toggleFav(p.id);
+        const on2 = isFav(p.id);
+        btn.className = on2 ? 'active' : '';
+        btn.textContent = on2 ? '★ En favoritos' : '☆ Añadir a favoritos';
+      };
+      const copyBtn = document.getElementById('gpShareCopy');
+      if (copyBtn) copyBtn.onclick = async function () {
+        const url = productShareUrl(p);
+        try {
+          await navigator.clipboard.writeText(url);
+          copyBtn.textContent = '✓ Enlace copiado';
+          setTimeout(function () { copyBtn.textContent = 'Copiar enlace'; }, 2000);
+        } catch (_) {
+          prompt('Copia este enlace:', url);
+        }
+      };
+    }
+
+    el.detailCaption.textContent = _pc.caption;
+    // Asegurar descripción al final del meta
+    if (el.detailCaption && el.detailCaption.parentNode) {
+      el.detailCaption.parentNode.appendChild(el.detailCaption);
+    }
+
+    el.detailCat.textContent = meta.emoji + ' ' + meta.label;
+    el.detailDate.textContent = new Date(p.scheduled_at).toLocaleString('es-ES');
+    const phone = displayPhone(p.phone) || globalPhone;
+    if (phone) {
+      el.detailPhoneLink.href = phoneHref(phone);
+      el.detailPhoneText.textContent = phone;
+      el.detailPhone.classList.add('visible');
+      const msg = 'Hola, me interesa este producto de .QQuieres: ' + (p.caption || '').slice(0, 120);
+      el.detailWaLink.href = whatsappHref(phone, msg);
+      el.detailWa.classList.add('visible');
+    } else {
+      el.detailPhone.classList.remove('visible');
+      el.detailWa.classList.remove('visible');
+    }
+
+    // --- Similares inteligentes: misma categoría + palabras parecidas ---
+    el.relatedHeading.classList.remove('hidden');
+    viewList = findSimilarPosts(p);
+
+    el.count.textContent = viewList.length === 1
+      ? '1 relacionada'
+      : viewList.length + ' relacionadas';
+
+    if (viewList.length === 0) {
+      el.grid.innerHTML = '';
+      el.empty.classList.remove('hidden');
+      return;
+    }
+    el.empty.classList.add('hidden');
+
+    el.grid.innerHTML = viewList.map((item, i) => `
+      <div class="gallery-item status-border-${item.status}" data-index="${i}" role="button" tabindex="0">
+        ${cardActionsHtml(item)}${priceBadgeHtml(item)}
+        <img src="${escapeHtml(item.image_url)}" alt="" loading="lazy"
+             onerror="this.parentElement.classList.add('img-broken')">
+        <div class="gallery-cat-badge">${meta.emoji} ${escapeHtml(meta.label)}</div>
+        <span class="gallery-status gallery-status-${item.status}">${statusLabel[item.status] || item.status}</span>
+        <div class="gallery-overlay">
+          <div class="gallery-caption">${captionStackHtml(item)}</div>
+          <div class="gallery-date mono">${new Date(item.scheduled_at).toLocaleString('es-ES')}</div>
+        </div>
+      </div>
+    `).join('');
+
+    bindCardActions(el.grid);
+    el.grid.querySelectorAll('.gallery-item').forEach(card => {
+      const open = () => {
+        const idx = Number(card.dataset.index);
+        const p = viewList[idx];
+        if (!p) return;
+        // Misma ficha completa que al entrar por enlace (?post=)
+        detailPost = p;
+        activeCategory = p.category || 'general';
+        renderDetail();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  el.backBtn.addEventListener('click', () => {
+    activeCategory = null;
+    detailPost = null;
+    render();
+  });
+
+  function openLightbox(index) {
+    if (!viewList.length) return;
+    lbIndex = (index + viewList.length) % viewList.length;
+    const p = viewList[lbIndex];
+    const cat = getCat(p.category);
+    el.lbImg.src = p.image_url;
+    el.lbCaption.textContent = p.caption || '(sin descripción)';
+    el.lbCat.textContent = cat.emoji + ' ' + cat.label;
+    el.lbDate.textContent = new Date(p.scheduled_at).toLocaleString('es-ES');
+    el.lbStatus.textContent = statusLabel[p.status] || p.status;
+    const phone = displayPhone(p.phone) || globalPhone;
+    if (phone && el.lbPhone) {
+      el.lbPhoneLink.href = phoneHref(phone);
+      el.lbPhoneText.textContent = phone;
+      el.lbPhone.classList.add('visible');
+    } else if (el.lbPhone) {
+      el.lbPhone.classList.remove('visible');
+    }
+    if (phone && el.lbWa && el.lbWaLink) {
+      const msg = 'Hola, me interesa este producto de .QQuieres: ' + (p.caption || '').slice(0, 120);
+      el.lbWaLink.href = whatsappHref(phone, msg);
+      el.lbWa.classList.add('visible');
+    } else if (el.lbWa) {
+      el.lbWa.classList.remove('visible');
+    }
+    el.lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    el.lb.classList.remove('open');
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('gpLbClose').addEventListener('click', closeLightbox);
+  document.getElementById('gpLbPrev').addEventListener('click', () => openLightbox(lbIndex - 1));
+  document.getElementById('gpLbNext').addEventListener('click', () => openLightbox(lbIndex + 1));
+  el.lb.addEventListener('click', e => { if (e.target === el.lb) closeLightbox(); });
+  document.addEventListener('keydown', e => {
+    if (!el.lb.classList.contains('open')) return;
+    if (e.key === 'Escape') closeLightbox();
+    if (e.key === 'ArrowLeft') openLightbox(lbIndex - 1);
+    if (e.key === 'ArrowRight') openLightbox(lbIndex + 1);
+  });
+
+  function onSearchChange() {
+    search = el.search.value.trim();
+    aiSearch = !!(el.aiSearch && el.aiSearch.checked);
+    if (search) {
+      activeCategory = null;
+      detailPost = null;
+      el.detail.classList.add('hidden');
+      el.relatedHeading.classList.add('hidden');
+      renderSearchResults();
+    } else {
+      render();
+    }
+  }
+
+  el.search.addEventListener('input', onSearchChange);
+  if (el.aiSearch) {
+    el.aiSearch.addEventListener('change', onSearchChange);
+  }
+
+  function renderSearchResults() {
+    el.backBar.classList.add('hidden');
+    el.heading.classList.remove('hidden');
+    el.heading.textContent = 'Resultados';
+    viewList = postsWithImage().sort((a, b) => new Date(b.scheduled_at) - new Date(a.scheduled_at));
+    el.count.textContent = viewList.length === 1
+      ? '1 resultado'
+      : viewList.length + ' resultados';
+
+    if (viewList.length === 0) {
+      el.grid.innerHTML = '';
+      el.empty.classList.remove('hidden');
+      return;
+    }
+    el.empty.classList.add('hidden');
+    el.grid.innerHTML = viewList.map((p, i) => {
+      const cat = getCat(p.category);
+      return `
+        <div class="gallery-item status-border-${p.status}" data-index="${i}" role="button" tabindex="0">
+        ${cardActionsHtml(p)}${priceBadgeHtml(p)}
+          <img src="${escapeHtml(p.image_url)}" alt="" loading="lazy"
+               onerror="this.parentElement.classList.add('img-broken')">
+          <div class="gallery-cat-badge">${cat.emoji} ${escapeHtml(cat.label)}</div>
+          <span class="gallery-status gallery-status-${p.status}">${statusLabel[p.status] || p.status}</span>
+          <div class="gallery-overlay">
+            <div class="gallery-caption">${captionStackHtml(p)}</div>
+            <div class="gallery-date mono">${new Date(p.scheduled_at).toLocaleString('es-ES')}</div>
+            ${productPhoneHtml(p)}
+          </div>
+        </div>
+      `;
+    }).join('');
+    bindCardActions(el.grid);
+    el.grid.querySelectorAll('.gallery-item').forEach(card => {
+      const open = () => {
+        const idx = Number(card.dataset.index);
+        const p = viewList[idx];
+        if (!p) return;
+        // Misma ficha completa que al entrar por enlace (?post=)
+        detailPost = p;
+        activeCategory = p.category || 'general';
+        renderDetail();
+        try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (_) { window.scrollTo(0, 0); }
+      };
+      card.addEventListener('click', open);
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  async function loadSettingsPhone() {
+    // 1) Endpoint público (sin login) — el que deben usar los visitantes
+    try {
+      const res = await fetch('/api/public/gallery-phone');
+      if (res.ok) {
+        const data = await res.json();
+        const phone = data.gallery_phone || data.phone || '';
+        if (phone) { applyGlobalPhone(phone); return; }
+      }
+    } catch (_) {}
+    // 2) Incluido en /api/public/gallery
+    try {
+      const res = await fetch('/api/public/gallery');
+      if (res.ok) {
+        const data = await res.json();
+        const phone = data.gallery_phone || data.phone || '';
+        if (phone) { applyGlobalPhone(phone); return; }
+      }
+    } catch (_) {}
+    // 3) Solo si hay sesión de admin abierta en el mismo navegador
+    try {
+      const res = await fetch('/api/settings');
+      if (!res.ok) return;
+      const settings = await res.json();
+      const phone = settings.gallery_phone || settings.contact_phone || settings.phone || '';
+      applyGlobalPhone(phone);
+    } catch (_) {}
+  }
+
+  async function load() {
+    await loadSettingsPhone();
+    let posts = [];
+    let cats = [];
+    try {
+      const r = await fetch('/api/public/gallery');
+      if (r.ok) {
+        const data = await r.json();
+        posts = data.posts || data;
+        cats = data.categories || [];
+        if (data.phone || data.gallery_phone) applyGlobalPhone(data.phone || data.gallery_phone);
+      }
+    } catch (_) {}
+
+    if (!posts.length) {
+      try {
+        const [pr, cr] = await Promise.all([
+          fetch('/api/posts'),
+          fetch('/api/posts/meta/categories')
+        ]);
+        if (pr.ok) posts = await pr.json();
+        if (cr.ok) cats = await cr.json();
+      } catch (_) {}
+    }
+
+    if (!cats.length && posts.length) {
+      const ids = [...new Set(posts.map(p => p.category).filter(Boolean))];
+      cats = ids.map(id => ({ id, label: id, emoji: '📦' }));
+    }
+
+    allPosts = Array.isArray(posts) ? posts : [];
+    categories = Array.isArray(cats) ? cats : [];
+
+    // Si se entró con un enlace de "esta foto en particular" (el que pone la
+    // app en cada publicación), se muestra esa foto en grande arriba, con la
+    // barra "← Todas las categorías" por encima y el resto de fotos de esa
+    // misma categoría debajo como "relacionadas" (ver renderDetail). Solo se
+    // hace la primera vez que carga la página: la actualización automática
+    // de cada minuto no debe sacar al visitante de donde esté navegando.
+    if (!didOpenFromLink) {
+      didOpenFromLink = true;
+      const wantedId = getRequestedPostId();
+      // Comparar con Number(): Postgres a veces devuelve id como string y === falla
+      const wantedPost = wantedId != null
+        ? allPosts.find(p => Number(p.id) === Number(wantedId))
+        : null;
+      if (wantedPost) {
+        detailPost = wantedPost;
+        activeCategory = wantedPost.category || 'general';
+        render();
+        return;
+      }
+      // Si el enlace trae ?post= pero aún no está en la lista (no publicada / oculta),
+      // se queda la galería normal; no borrar el parámetro de la URL.
+    }
+
+    if (search) renderSearchResults();
+    else render();
+  }
+
+  initTheme();
+  /* compare disabled */ try { if (el.compareBar) el.compareBar.style.display="none"; } catch(_) {}
+  loadFavs();
+  function applyToolsAndRender() {
+    sortMode = (el.sort && el.sort.value) || 'recent';
+    const minV = el.priceMin && el.priceMin.value !== '' ? parseFloat(el.priceMin.value) : null;
+    const maxV = el.priceMax && el.priceMax.value !== '' ? parseFloat(el.priceMax.value) : null;
+    priceMin = (minV != null && !isNaN(minV)) ? minV : null;
+    priceMax = (maxV != null && !isNaN(maxV)) ? maxV : null;
+    availFilter = (el.avail && el.avail.value) || 'all';
+    onlyFavs = !!(el.onlyFavs && el.onlyFavs.checked);
+    if (search) renderSearchResults();
+    else render();
+  }
+  if (el.sort) el.sort.addEventListener('change', applyToolsAndRender);
+  if (el.priceMin) el.priceMin.addEventListener('input', applyToolsAndRender);
+  if (el.priceMax) el.priceMax.addEventListener('input', applyToolsAndRender);
+  if (el.avail) el.avail.addEventListener('change', applyToolsAndRender);
+  if (el.onlyFavs) el.onlyFavs.addEventListener('change', applyToolsAndRender);
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('sw.js').catch(function () {});
+  }
+  load();
+  setInterval(load, 60000);
+})();
+</script>
+
+  <div class="qq-compare-bar" id="qqCompareBar" aria-live="polite">
+    <span class="qq-compare-count" id="qqCompareCount">0 productos</span>
+    <button type="button" class="primary" id="qqCompareOpen">Comparar</button>
+    <button type="button" class="ghost" id="qqCompareClear">Vaciar</button>
+  </div>
+  <div class="qq-compare-modal" id="qqCompareModal" aria-hidden="true">
+    <div class="qq-compare-panel" role="dialog" aria-label="Comparar productos">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px;">
+        <strong>Comparar productos</strong>
+        <button type="button" class="qq-theme-btn" id="qqCompareClose">Cerrar</button>
+      </div>
+      <div class="qq-compare-grid" id="qqCompareGrid"></div>
+    </div>
+  </div>
+
+</body>
+</html>

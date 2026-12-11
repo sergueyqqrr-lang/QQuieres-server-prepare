@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iniciar sesión — Panel de Publicación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="login-wrap">
+  <form id="loginForm" class="login-card">
+    <h1>Sala de Control</h1>
+    <p class="hint">Solo tú puedes entrar aquí. Escribe tu contraseña para acceder al panel.</p>
+    <input id="password" type="password" placeholder="Contraseña" autofocus required>
+    <button type="submit" class="btn btn-accent full">Entrar</button>
+    <p id="loginError" class="login-error hidden"></p>
+  </form>
+</div>
+
+<script>
+document.getElementById('loginForm').addEventListener('submit', async (e) => {
+  e.preventDefault();
+  const errorEl = document.getElementById('loginError');
+  errorEl.classList.add('hidden');
+  const password = document.getElementById('password').value;
+
+  const res = await fetch('/api/auth/login', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ password })
+  });
+
+  if (res.ok) {
+    window.location.href = '/';
+  } else {
+    const err = await res.json().catch(() => ({}));
+    errorEl.textContent = err.error || 'No se pudo iniciar sesión.';
+    errorEl.classList.remove('hidden');
+  }
+});
+</script>
+</body>
+</html>
