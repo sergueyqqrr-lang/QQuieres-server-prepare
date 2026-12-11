@@ -1089,8 +1089,20 @@ async function fillGroupPostUnlocked(page, { groupUrl, caption, linkUrl, imageUr
   try {
     const loginForm = page.locator('#email, input[name="email"]');
     if (await loginForm.count() > 0) {
+      if (IS_SERVER_MODE) {
+        // En el servidor (Railway) no hay ventana visible: se cierra esta pestaña
+        // y el panel abre el login remoto (captura en vivo + clics/teclado).
+        try { await page.close(); } catch (_) {}
+        return {
+          status: 'login_required',
+          mode: 'server',
+          message: 'Facebook pide iniciar sesión. Se abrirá la ventana de inicio de sesión dentro del panel; ' +
+            'inicia sesión ahí y luego vuelve a pulsar «Preparar en navegador».'
+        };
+      }
       return {
         status: 'login_required',
+        mode: 'local',
         message: 'Inicia sesión en la ventana del navegador que se abrió y luego intenta de nuevo desde el panel.'
       };
     }
@@ -1623,7 +1635,150 @@ function unpinCurrentWindow() {
   setWindowTopmostWindows(false);
 }
 
+// ---------------------------------------------------------------------------
+// Login remoto (solo útil en modo SERVIDOR / Railway, donde no hay ventana)
+//
+// El navegador del servidor es headless, así que no hay ninguna ventana donde
+// iniciar sesión. Aquí se expone una pestaña de login controlable desde el
+// panel: el panel muestra capturas (JPEG) y reenvía clics/teclas. También se
+// puede importar la sesión pegando las cookies de Facebook.
+// ---------------------------------------------------------------------------
+const REMOTE_LOGIN_URL = 'https://www.facebook.com/login';
+let remoteLoginPage = null;
+
+function isServerMode() {
+  return IS_SERVER_MODE;
+}
+
+async function getRemoteLoginPage() {
+  if (remoteLoginPage && !remoteLoginPage.isClosed()) return remoteLoginPage;
+  const context = await getContext();
+  const page = await getFreshPage(context);
+  await page.setViewportSize({ width: 1280, height: 900 }).catch(() => {});
+  page.on('close', () => { if (remoteLoginPage === page) remoteLoginPage = null; });
+  remoteLoginPage = page;
+  return page;
+}
+
+async function remoteLoginState() {
+  let loggedIn = false;
+  try {
+    const context = await getContext();
+    const cookies = await context.cookies('https://www.facebook.com');
+    const names = new Set(cookies.map((c) => c.name));
+    loggedIn = names.has('c_user') && names.has('xs');
+  } catch (_) {}
+  const open = !!(remoteLoginPage && !remoteLoginPage.isClosed());
+  return { loggedIn, open, url: open ? remoteLoginPage.url() : '' };
+}
+
+async function startRemoteLogin() {
+  const page = await getRemoteLoginPage();
+  const current = page.url();
+  if (!/facebook\.com/i.test(current)) {
+    await page.goto(REMOTE_LOGIN_URL, { waitUntil: 'domcontentloaded', timeout: 45000 })
+      .catch(() => {});
+    await page.waitForTimeout(1200);
+  }
+  return remoteLoginState();
+}
+
+async function remoteLoginScreenshot() {
+  if (!remoteLoginPage || remoteLoginPage.isClosed()) return null;
+  return remoteLoginPage.screenshot({ type: 'jpeg', quality: 70 });
+}
+
+async function remoteLoginClick(x, y) {
+  const page = await getRemoteLoginPage();
+  const nx = Math.max(0, Math.min(1280, Number(x) || 0));
+  const ny = Math.max(0, Math.min(900, Number(y) || 0));
+  await page.mouse.click(nx, ny);
+}
+
+async function remoteLoginType(text) {
+  const page = await getRemoteLoginPage();
+  // No se registra el texto en logs: puede ser una contraseña.
+  await page.keyboard.type(String(text || '').slice(0, 500), { delay: 25 });
+}
+
+const ALLOWED_REMOTE_KEYS = new Set(['Enter', 'Tab', 'Backspace', 'Escape', 'ArrowDown', 'ArrowUp', 'Control+A']);
+async function remoteLoginKey(key) {
+  if (!ALLOWED_REMOTE_KEYS.has(key)) throw new Error('Tecla no permitida');
+  const page = await getRemoteLoginPage();
+  await page.keyboard.press(key);
+}
+
+async function remoteLoginScroll(deltaY) {
+  const page = await getRemoteLoginPage();
+  await page.mouse.wheel(0, Math.max(-1500, Math.min(1500, Number(deltaY) || 0)));
+}
+
+async function closeRemoteLogin() {
+  if (remoteLoginPage && !remoteLoginPage.isClosed()) {
+    try { await remoteLoginPage.close(); } catch (_) {}
+  }
+  remoteLoginPage = null;
+}
+
+// Acepta: JSON exportado por una extensión tipo "Cookie-Editor" (array de
+// cookies) o el texto "nombre=valor; nombre2=valor2" de la cabecera Cookie.
+async function importFacebookCookies(raw) {
+  const text = String(raw || '').trim();
+  if (!text) throw new Error('Pega las cookies de Facebook primero.');
+
+  const sameSiteMap = { no_restriction: 'None', none: 'None', lax: 'Lax', strict: 'Strict' };
+  let cookies = [];
+
+  if (text.startsWith('[') || text.startsWith('{')) {
+    let parsed;
+    try { parsed = JSON.parse(text); } catch (_) { throw new Error('El JSON de cookies no es válido.'); }
+    if (!Array.isArray(parsed)) parsed = parsed.cookies || [];
+    cookies = parsed
+      .filter((c) => c && c.name && c.value != null && /facebook\.com$/i.test(String(c.domain || '.facebook.com').replace(/^\./, '')))
+      .map((c) => {
+        const out = {
+          name: String(c.name),
+          value: String(c.value),
+          domain: String(c.domain || '.facebook.com'),
+          path: c.path || '/',
+          httpOnly: !!c.httpOnly,
+          secure: c.secure !== false,
+        };
+        const exp = c.expirationDate || c.expires;
+        if (exp && Number(exp) > 0) out.expires = Math.floor(Number(exp));
+        const ss = sameSiteMap[String(c.sameSite || '').toLowerCase()];
+        if (ss) out.sameSite = ss;
+        return out;
+      });
+  } else {
+    cookies = text.split(';').map((p) => p.trim()).filter(Boolean).map((pair) => {
+      const i = pair.indexOf('=');
+      if (i < 1) return null;
+      return {
+        name: pair.slice(0, i).trim(),
+        value: pair.slice(i + 1).trim(),
+        domain: '.facebook.com',
+        path: '/',
+        secure: true,
+        httpOnly: false,
+        sameSite: 'None',
+      };
+    }).filter(Boolean);
+  }
+
+  const names = new Set(cookies.map((c) => c.name));
+  if (!names.has('c_user') || !names.has('xs')) {
+    throw new Error('Faltan las cookies "c_user" y "xs" (son las que guardan la sesión de Facebook).');
+  }
+
+  const context = await getContext();
+  await context.addCookies(cookies);
+  return cookies.length;
+}
+
 module.exports = {
   prepareGroupPost, fillGroupPost, listChromeProfiles, importChromeSession, setWindowTopmostWindows,
-  unpinCurrentWindow, waitForPostSubmitted
+  unpinCurrentWindow, waitForPostSubmitted,
+  isServerMode, startRemoteLogin, remoteLoginState, remoteLoginScreenshot, remoteLoginClick,
+  remoteLoginType, remoteLoginKey, remoteLoginScroll, closeRemoteLogin, importFacebookCookies
 };
