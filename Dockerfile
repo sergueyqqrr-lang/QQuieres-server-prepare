@@ -1,5 +1,5 @@
 # Imagen base con Node y dependencias para Chromium/Playwright
-FROM mcr.microsoft.com/playwright:v1.47.0-jammy
+FROM mcr.microsoft.com/playwright:v1.61.1-jammy
 
 WORKDIR /app
 
