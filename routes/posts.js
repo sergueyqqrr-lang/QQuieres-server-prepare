@@ -4,7 +4,9 @@ const fetch = require('node-fetch');
 const db = require('../db');
 const { publishToAccount } = require('../services/metaGraph');
 const { CATEGORIES, resolveCategory } = require('../services/categorizer');
-const { prepareGroupPost, fillGroupPost, listChromeProfiles, importChromeSession, setWindowTopmostWindows, unpinCurrentWindow, waitForPostSubmitted } = require('../services/browserPublisher');
+const { prepareGroupPost, fillGroupPost, listChromeProfiles, importChromeSession, setWindowTopmostWindows, unpinCurrentWindow, waitForPostSubmitted,
+  isServerMode, startRemoteLogin, remoteLoginState, remoteLoginScreenshot, remoteLoginClick, remoteLoginType,
+  remoteLoginKey, remoteLoginScroll, closeRemoteLogin, importFacebookCookies } = require('../services/browserPublisher');
 
 // "Eliminar" en la Cola de publicaciones NO debe borrar la publicación de
 // verdad (eso también la haría desaparecer de la galería pública, que lee de
@@ -744,6 +746,62 @@ router.post('/browser/import-chrome-session', async (req, res) => {
   } catch (err) {
     res.status(400).json({ error: err.message });
   }
+});
+
+// ---- Login remoto de Facebook (modo servidor / Railway, sin ventana visible) ----
+router.get('/browser/mode', (req, res) => {
+  res.json({ server: isServerMode() });
+});
+
+router.post('/browser/remote-login/start', async (req, res) => {
+  try { res.json(await startRemoteLogin()); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.get('/browser/remote-login/state', async (req, res) => {
+  try { res.json(await remoteLoginState()); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.get('/browser/remote-login/screenshot', async (req, res) => {
+  try {
+    const buf = await remoteLoginScreenshot();
+    if (!buf) return res.status(404).json({ error: 'No hay ventana de login abierta.' });
+    res.set({ 'Content-Type': 'image/jpeg', 'Cache-Control': 'no-store' });
+    res.send(buf);
+  } catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/browser/remote-login/click', async (req, res) => {
+  try { await remoteLoginClick(req.body?.x, req.body?.y); res.json({ ok: true }); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/browser/remote-login/type', async (req, res) => {
+  try { await remoteLoginType(req.body?.text); res.json({ ok: true }); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/browser/remote-login/key', async (req, res) => {
+  try { await remoteLoginKey(req.body?.key); res.json({ ok: true }); }
+  catch (err) { res.status(400).json({ error: err.message }); }
+});
+
+router.post('/browser/remote-login/scroll', async (req, res) => {
+  try { await remoteLoginScroll(req.body?.deltaY); res.json({ ok: true }); }
+  catch (err) { res.status(500).json({ error: err.message }); }
+});
+
+router.post('/browser/remote-login/close', async (req, res) => {
+  await closeRemoteLogin();
+  res.json({ ok: true });
+});
+
+router.post('/browser/import-cookies', async (req, res) => {
+  try {
+    const n = await importFacebookCookies(req.body?.cookies);
+    res.json({ imported: true, count: n, message: `Sesión importada (${n} cookies). Ya puedes usar «Preparar en navegador».` });
+  } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
 // Quita el fijado ("siempre encima de todo") de la última ventana de Chrome
